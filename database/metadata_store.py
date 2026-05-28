@@ -10,7 +10,8 @@ _lock = threading.Lock()
 DEFAULT_SEED = {
     "officers": [
         {"id": "rajan_mehta", "name": "Rajan Mehta", "email": "rajan@company.com", "role": "Officer"},
-        {"id": "aaryan_kaurwar", "name": "Aaryan Kaurwar", "email": "aaryan@company.com", "role": "Admin"}
+        {"id": "aaryan_kaurwar", "name": "Aaryan Kaurwar", "email": "aaryan@company.com", "role": "Admin"},
+        {"id": "sonal_saxena", "name": "Sonal Saxena", "email": "sonal@company.com", "role": "Officer"}
     ],
     "audit_metadata": {
         "FY2025-Q2-Internal-Audit": {
@@ -193,3 +194,43 @@ def delete_rcm_evidence_mapping(audit_id, rcm_id, row_number, sharepoint_file_id
         
     data["rcm_evidence_mapping"] = filtered
     save_data(data)
+
+def clear_rcm_evidence_mappings(audit_id, rcm_id):
+    data = load_data()
+    mappings = data.get("rcm_evidence_mapping", [])
+    
+    tgt_audit = audit_id.strip().lower()
+    tgt_rcm = rcm_id.strip().lower()
+    
+    filtered = [
+        m for m in mappings 
+        if not (str(m.get("audit_id", "")).strip().lower() == tgt_audit 
+                and str(m.get("rcm_id", "")).strip().lower() == tgt_rcm)
+    ]
+    data["rcm_evidence_mapping"] = filtered
+    save_data(data)
+
+def add_officer(name, email, role="Officer"):
+    data = load_data()
+    officers = data.setdefault("officers", [])
+    
+    # Check if officer with same email already exists
+    normalized_email = email.strip().lower()
+    for o in officers:
+        if o.get("email", "").strip().lower() == normalized_email:
+            return False
+            
+    # Generate id from name
+    import re
+    officer_id = re.sub(r'[^a-zA-Z0-9_]', '_', name.strip().lower())
+    
+    new_officer = {
+        "id": officer_id,
+        "name": name.strip(),
+        "email": normalized_email,
+        "role": role
+    }
+    officers.append(new_officer)
+    save_data(data)
+    return True
+
