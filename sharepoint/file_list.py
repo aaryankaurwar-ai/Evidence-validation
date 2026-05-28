@@ -38,7 +38,11 @@ def list_files(folder_path):
         files.append({
             "name": item["name"],
             "type": "folder" if "folder" in item else "file",
-            "id": item["id"]
+            "id": item["id"],
+            "child_count": item.get("folder", {}).get("childCount", 0) if "folder" in item else 0,
+            "last_modified": item.get("lastModifiedDateTime", ""),
+            "size": item.get("size", 0),
+            "web_url": item.get("webUrl", "")
         })
 
     return files

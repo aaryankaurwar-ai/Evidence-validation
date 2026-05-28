@@ -45,7 +45,18 @@ def resolve_share_link(share_url):
 
     data = response.json()
 
+    # Folder detection
+    if "folder" in data:
+
+        return {
+            "type": "folder",
+            "folder_name": data["name"],
+            "id": data["id"]
+        }
+
+    # File response
     return {
+        "type": "file",
         "file_name": data["name"],
         "download_url": data["@microsoft.graph.downloadUrl"],
         "id": data["id"]

@@ -1,5 +1,44 @@
+# Virtual Environment
+
 venv/
+
+# Environment Variables
+
 .env
-temp/
-__pycache__/
+.env.local
+
+# Python Cache
+
+**pycache**/
 *.pyc
+
+# Temp Files
+
+temp/
+downloads/
+
+# macOS
+
+.DS_Store
+
+# IDE
+
+.vscode/
+.idea/
+
+# Logs
+
+*.log
+
+# Excel Temporary Files
+
+~$*.xlsx
+
+# Build Files
+
+dist/
+build/
+
+# Node Modules (Frontend)
+
+node_modules/

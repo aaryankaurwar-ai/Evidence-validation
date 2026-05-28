@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complieaze - Evidence File Manager</title>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS is avoided per guidelines, using custom vanilla styling in style.css -->
+  <link rel="stylesheet" href="style.css?v=1.0.3">
+</head>
+<body>
+
+  <!-- Toast Notification System -->
+  <div id="toast-notification" class="toast-container hidden">
+    <div class="toast-card">
+      <span class="toast-icon">✓</span>
+      <span class="toast-text">URL copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Global Application Layout -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Panel (Left) -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-container">
+          <h1 class="brand-title">Complieaze</h1>
+          <p class="brand-subtitle">Regulatory compliance assistant</p>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-title">My Audits</div>
+          <ul id="sidebar-audit-list" class="audit-list">
+            <!-- Dynamically populated via JS -->
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button id="sidebar-admin-btn" class="btn btn-secondary btn-block" style="margin-bottom: 8px;">
+          ⚖ Admin Panel
+        </button>
+        <button id="sidebar-new-audit-btn" class="btn btn-primary btn-block">
+          <span class="icon-plus">+</span> New Audit Session
+        </button>
+        <div class="sidebar-footer">
+          <span class="footer-label">product by</span>
+          <span class="footer-logo">dataeaze</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel (Right) -->
+    <main class="main-panel">
+      <!-- Context Header Banner -->
+      <header class="context-header">
+        <div class="context-item">
+          <span class="context-label">Browse Context:</span>
+          <span class="context-value">ABFL INTERNAL GUIDELINES</span>
+        </div>
+        <div class="context-item">
+          <span class="context-label">Module:</span>
+          <span class="context-value">Evidence Manager</span>
+        </div>
+        <div class="context-item" style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+          <span class="context-label" style="color: rgba(255,255,255,0.85);">Active User:</span>
+          <select id="header-user-selector" style="background: rgba(255,255,255,0.15); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 4px; font-weight: 600; cursor: pointer; outline: none; font-family: inherit; font-size: 0.82rem;">
+            <option value="rajan@company.com" style="color: #1f2937;">Rajan Mehta (rajan@company.com)</option>
+            <option value="aaryan@company.com" style="color: #1f2937;">Aaryan Kaurwar (aaryan@company.com)</option>
+            <option value="sonal@company.com" style="color: #1f2937;">Sonal Saxena (sonal@company.com)</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Navigation Tabs -->
+      <div class="nav-tabs-bar">
+        <div class="tabs-list">
+          <button class="tab-item active" data-tab="my-files">My Files</button>
+          <button class="tab-item" data-tab="shared">Shared with Me</button>
+          <button class="tab-item" data-tab="recent">Recent</button>
+          <button class="tab-item" data-tab="trash">Trash</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Views Wrapper -->
+      <div id="view-container" class="view-viewport">
+        <!-- Rendered views will be injected here by app.js -->
+      </div>
+    </main>
+  </div>
+
+  <!-- UPLOAD EVIDENCE FILES MODAL (Screen 4) -->
+  <div id="upload-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Evidence Files</h3>
+        <button id="close-upload-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Drag & Drop Zone -->
+        <div id="drag-drop-zone" class="drag-drop-zone">
+          <div class="zone-content">
+            <span class="zone-arrow">↑</span>
+            <p class="zone-text">Drag & drop files here or click to browse</p>
+            <p class="zone-subtext">PDF, DOCX, XLSX, CSV, HTML, EML, images • Max 50 MB per file</p>
+          </div>
+          <input type="file" id="file-input" multiple class="hidden-file-input">
+        </div>
+
+        <!-- Selected / Uploading Files Section -->
+        <div id="selected-files-section" class="selected-files-section hidden">
+          <h4 class="section-subtitle">Selected files:</h4>
+          <div id="uploading-files-list" class="uploading-files-list">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-upload" class="btn btn-secondary">Cancel</button>
+        <button id="btn-submit-upload" class="btn btn-primary" disabled>Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW AUDIT / FOLDER MODAL (Dynamic Form) -->
+  <div id="create-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="create-modal-title" class="modal-title">Create Folder</h3>
+        <button id="close-create-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label id="create-modal-label" for="create-item-name" class="form-label">Folder Name</label>
+          <input type="text" id="create-item-name" class="form-input" placeholder="Enter name...">
+        </div>
+        <div id="status-group" class="form-group hidden">
+          <label for="create-item-status" class="form-label">Initial Status</label>
+          <select id="create-item-status" class="form-select">
+            <option value="Not Started">Not Started</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Complete">Complete</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-create" class="btn btn-secondary">Cancel</button>
+        <button id="btn-submit-create" class="btn btn-primary">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="app.js?v=1.0.3"></script>
+</body>
+</html>
