@@ -411,8 +411,9 @@ const state = {
 // ----------------------------------------------------
 // 2. Global Event Listeners & Bootstrapping
 // ----------------------------------------------------
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   initDOM();
+  await refreshUserSelector();
   navigateTo('dashboard');
 });
 
@@ -485,6 +486,48 @@ function initDOM() {
       navigateTo('dashboard');
     });
   }
+
+  // Add User header button listener
+  const addUserBtn = document.getElementById('header-add-user-btn');
+  if (addUserBtn) {
+    addUserBtn.addEventListener('click', openUserModal);
+  }
+
+  // Add User modal close buttons
+  const closeUserBtn = document.getElementById('close-user-modal');
+  if (closeUserBtn) closeUserBtn.addEventListener('click', closeUserModal);
+  
+  const cancelUserBtn = document.getElementById('btn-cancel-user');
+  if (cancelUserBtn) cancelUserBtn.addEventListener('click', closeUserModal);
+
+  // Add User modal submit button
+  const submitUserBtn = document.getElementById('btn-submit-user');
+  if (submitUserBtn) submitUserBtn.addEventListener('click', submitCreateUser);
+
+  // Map RCM LOB Modal close/cancel triggers
+  const closeMapRcmBtn = document.getElementById('close-map-rcm-modal');
+  if (closeMapRcmBtn) closeMapRcmBtn.addEventListener('click', closeMapRcmLobModal);
+
+  const cancelMapRcmBtn = document.getElementById('btn-cancel-map-rcm');
+  if (cancelMapRcmBtn) cancelMapRcmBtn.addEventListener('click', closeMapRcmLobModal);
+
+  const submitMapRcmBtn = document.getElementById('btn-submit-map-rcm');
+  if (submitMapRcmBtn) submitMapRcmBtn.addEventListener('click', submitMapRcmLob);
+
+  const lobSelect = document.getElementById('lob-select');
+  if (lobSelect) {
+    lobSelect.addEventListener('change', populateRcmTemplates);
+  }
+
+  // Upload Custom RCM Modal close/cancel triggers
+  const closeUploadCustomRcmBtn = document.getElementById('close-upload-custom-rcm-modal');
+  if (closeUploadCustomRcmBtn) closeUploadCustomRcmBtn.addEventListener('click', closeUploadCustomRcmModal);
+
+  const cancelUploadCustomRcmBtn = document.getElementById('btn-cancel-upload-custom-rcm');
+  if (cancelUploadCustomRcmBtn) cancelUploadCustomRcmBtn.addEventListener('click', closeUploadCustomRcmModal);
+
+  const submitUploadCustomRcmBtn = document.getElementById('btn-submit-upload-custom-rcm');
+  if (submitUploadCustomRcmBtn) submitUploadCustomRcmBtn.addEventListener('click', submitUploadCustomRcm);
 }
 
 // ----------------------------------------------------
@@ -726,15 +769,20 @@ function renderRcmList(container) {
       <h2 class="view-title">${state.selectedAuditId}</h2>
       <p class="view-subtitle">${state.rcms.length} RCMs mapped • ${state.rcms.reduce((acc, r) => acc + r.files_count, 0)} evidence files</p>
     </div>
-    <div class="actions-right">
+    <div class="actions-right" style="display: flex; gap: 8px;">
       <button id="btn-new-rcm" class="btn btn-primary"><span class="icon-plus">+</span> Map RCM</button>
+      <button id="btn-upload-custom-rcm" class="btn btn-primary" style="background-color: var(--status-inprogress); border: none;"><span class="icon-plus">+</span> Upload RCM</button>
       <button id="btn-sort-rcms" class="btn btn-secondary">Sort ▤</button>
     </div>
   `;
   container.appendChild(actionHeader);
 
   actionHeader.querySelector('#btn-new-rcm').addEventListener('click', () => {
-    openCreateModal('control');
+    openMapRcmLobModal();
+  });
+
+  actionHeader.querySelector('#btn-upload-custom-rcm').addEventListener('click', () => {
+    openUploadCustomRcmModal();
   });
   
   // Sort Controls Action
@@ -955,23 +1003,19 @@ function renderExcelTableViewer(container) {
         }
         
         rowCellsHtml += `<td class="evidence-cell">${evidenceCellHtml}</td>`;
-      } else if (header === 'Suggestive Test Performed') {
-        const cellValue = row[header] !== undefined ? row[header] : '';
-        const extraClass = 'wide-column';
-        const editButtonHtml = isSubmitted ? '' : `
-          <button class="in-cell-btn btn-cell-secondary inline-edit-test-btn" data-row="${rowNum}" style="margin-top: 6px; padding: 2px 6px; font-size: 0.68rem; display: inline-flex; align-items: center; gap: 2px;">✏️ Edit</button>
-        `;
-        const testCellHtml = `
-          <div class="suggestive-test-cell-content">
-            <span class="cell-text-value" id="test-value-${rowNum}">${cellValue || '—'}</span>
-            ${editButtonHtml}
-          </div>
-        `;
-        rowCellsHtml += `<td class="${extraClass}">${testCellHtml}</td>`;
       } else {
         const cellValue = row[header] !== undefined ? row[header] : '';
         const extraClass = isWideColumn(header) ? 'wide-column' : '';
-        rowCellsHtml += `<td class="${extraClass}" title="${cellValue}">${cellValue || '—'}</td>`;
+        const editButtonHtml = isSubmitted ? '' : `
+          <button class="in-cell-btn btn-cell-secondary inline-edit-cell-btn" data-row="${rowNum}" data-column="${header}" style="margin-top: 4px; padding: 1px 4px; font-size: 0.62rem; display: inline-flex; align-items: center; gap: 2px; border-radius: 3px;">✏️ Edit</button>
+        `;
+        const cellContentHtml = `
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <span class="cell-text-value" id="cell-value-${rowNum}-${header.replace(/\s+/g, '-')}" style="white-space: normal; word-break: break-word;">${cellValue || '—'}</span>
+            ${editButtonHtml}
+          </div>
+        `;
+        rowCellsHtml += `<td class="${extraClass}">${cellContentHtml}</td>`;
       }
     });
 
@@ -1046,13 +1090,14 @@ function renderExcelTableViewer(container) {
       });
     });
 
-    // Bind Edit Suggestive Test triggers
-    tableWrapper.querySelectorAll('.inline-edit-test-btn').forEach(btn => {
+    // Bind Edit Cell triggers
+    tableWrapper.querySelectorAll('.inline-edit-cell-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const rowNum = parseInt(e.currentTarget.getAttribute('data-row'));
-        const cellSpan = tableWrapper.querySelector(`#test-value-${rowNum}`);
+        const columnName = e.currentTarget.getAttribute('data-column');
+        const cellSpan = tableWrapper.querySelector(`#cell-value-${rowNum}-${columnName.replace(/\s+/g, '-')}`);
         const currentValue = cellSpan ? cellSpan.textContent : '';
-        openEditCellModal(rowNum, currentValue === '—' ? '' : currentValue);
+        openEditCellModal(rowNum, columnName, currentValue === '—' ? '' : currentValue);
       });
     });
   }
@@ -1143,10 +1188,13 @@ function renderValidatorDashboard(container) {
   body.className = 'validator-control-center';
   
   // Calculate summary metrics dynamically
-  let passedCount = 0;
-  let failedCount = 0;
-  let partialCount = 0;
+  let validCount = 0;
+  let notValidCount = 0;
+  let partiallyValidCount = 0;
   let totalCount = 0;
+  let totalUploadedFiles = 0;
+  let rowsWithEvidence = 0;
+  const totalRows = state.sheetRows.length;
 
   state.sheetRows.forEach(row => {
     const rowNum = row.excel_row;
@@ -1161,10 +1209,12 @@ function renderValidatorDashboard(container) {
     
     if (files.length > 0) {
       totalCount++;
+      totalUploadedFiles += files.length;
+      rowsWithEvidence++;
       const index = rowNum % 3;
-      if (index === 0) passedCount++;
-      else if (index === 1) failedCount++;
-      else partialCount++;
+      if (index === 0) validCount++;
+      else if (index === 1) notValidCount++;
+      else partiallyValidCount++;
     }
   });
 
@@ -1223,13 +1273,13 @@ function renderValidatorDashboard(container) {
     if (files.length > 0) {
       const index = rowNum % 3;
       if (index === 0) {
-        valStatus = 'Pass';
+        valStatus = 'Valid';
         remarks = 'Evidence contains all validated approvals, matching reimbursement threshold exactly.';
       } else if (index === 1) {
-        valStatus = 'Fail';
+        valStatus = 'Not Valid';
         remarks = 'Critical signature validation missing in uploaded receipts folder.';
       } else {
-        valStatus = 'Partial';
+        valStatus = 'Partially Valid';
         remarks = 'Documentation matched, but period window falls slightly outside range.';
       }
     }
@@ -1265,12 +1315,12 @@ function renderValidatorDashboard(container) {
         rowCellsHtml += `<td class="evidence-cell">${evidenceCellHtml}</td>`;
       } else if (header === 'Validation Status') {
         let badgeHtml = '—';
-        if (valStatus === 'Pass') {
-          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#dcfce7; color:#15803d; border:1px solid #bbf7d0; padding:4px 8px; border-radius:12px;">Pass</span>`;
-        } else if (valStatus === 'Fail') {
-          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:4px 8px; border-radius:12px;">Fail</span>`;
-        } else if (valStatus === 'Partial') {
-          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#fef9c3; color:#a16207; border:1px solid #fef08a; padding:4px 8px; border-radius:12px;">Partial Match</span>`;
+        if (valStatus === 'Valid') {
+          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#dcfce7; color:#15803d; border:1px solid #bbf7d0; padding:4px 8px; border-radius:12px;">Valid</span>`;
+        } else if (valStatus === 'Not Valid') {
+          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:4px 8px; border-radius:12px;">Not Valid</span>`;
+        } else if (valStatus === 'Partially Valid') {
+          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#fef9c3; color:#a16207; border:1px solid #fef08a; padding:4px 8px; border-radius:12px;">Partially Valid</span>`;
         }
         rowCellsHtml += `<td style="position: sticky; right: 280px; z-index: 10; background: #ffffff; border-left: 2px solid var(--border-color); text-align: center;">${badgeHtml}</td>`;
       } else if (header === 'Remarks') {
@@ -1303,22 +1353,35 @@ function renderValidatorDashboard(container) {
         <h4 style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin-top: 8px;">${totalCount}</h4>
       </div>
       <div class="metric-card" style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); border-left: 5px solid #15803d;">
-        <span style="font-size: 0.8rem; font-weight: 600; color: #15803d; text-transform: uppercase;">Passed Evidences</span>
-        <h4 style="font-size: 2.2rem; font-weight: 800; color: #15803d; margin-top: 8px;">${passedCount}</h4>
+        <span style="font-size: 0.8rem; font-weight: 600; color: #15803d; text-transform: uppercase;">Valid Evidences</span>
+        <h4 style="font-size: 2.2rem; font-weight: 800; color: #15803d; margin-top: 8px;">${validCount}</h4>
       </div>
       <div class="metric-card" style="background: #ffffff; border: 1px solid #fecaca; border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); border-left: 5px solid #b91c1c;">
-        <span style="font-size: 0.8rem; font-weight: 600; color: #b91c1c; text-transform: uppercase;">Failed Evidences</span>
-        <h4 style="font-size: 2.2rem; font-weight: 800; color: #b91c1c; margin-top: 8px;">${failedCount}</h4>
+        <span style="font-size: 0.8rem; font-weight: 600; color: #b91c1c; text-transform: uppercase;">Not Valid Evidences</span>
+        <h4 style="font-size: 2.2rem; font-weight: 800; color: #b91c1c; margin-top: 8px;">${notValidCount}</h4>
       </div>
       <div class="metric-card" style="background: #ffffff; border: 1px solid #fef08a; border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-sm); border-left: 5px solid #a16207;">
-        <span style="font-size: 0.8rem; font-weight: 600; color: #a16207; text-transform: uppercase;">Partial Matches</span>
-        <h4 style="font-size: 2.2rem; font-weight: 800; color: #a16207; margin-top: 8px;">${partialCount}</h4>
+        <span style="font-size: 0.8rem; font-weight: 600; color: #a16207; text-transform: uppercase;">Partially Valid</span>
+        <h4 style="font-size: 2.2rem; font-weight: 800; color: #a16207; margin-top: 8px;">${partiallyValidCount}</h4>
       </div>
     </div>
 
     <!-- Mapped RCMs Table Aggregations -->
     <div class="val-table-header-row" style="margin-bottom: 16px; border-bottom: 2px solid var(--border-color); padding-bottom: 8px;">
       <h4 class="val-table-title" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">RCM Compliance Audit Workbook: ${state.selectedControlId}.xlsx</h4>
+    </div>
+
+    <!-- Coverage Summary Card -->
+    <div style="background-color: #f8fafc; border: 1px solid var(--border-color); padding: 14px 20px; border-radius: var(--radius-md); margin-bottom: 20px; display: flex; gap: 40px; align-items: center; box-shadow: var(--shadow-sm);">
+      <div>
+        <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 4px;">Total Uploaded Documents</span>
+        <strong style="font-size: 1.25rem; color: var(--primary-color);">${totalUploadedFiles} file${totalUploadedFiles !== 1 ? 's' : ''}</strong>
+      </div>
+      <div style="width: 1px; height: 32px; background-color: var(--border-color);"></div>
+      <div>
+        <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 4px;">Cell Coverage Summary</span>
+        <strong style="font-size: 1.25rem; color: var(--text-main);">${rowsWithEvidence} out of ${totalRows} control row${totalRows !== 1 ? 's' : ''} have evidence files (${Math.round((rowsWithEvidence / totalRows) * 100) || 0}%)</strong>
+      </div>
     </div>
 
     <!-- Spreadsheet Validation Grid -->
@@ -1597,6 +1660,73 @@ function openUploadModal() {
   document.getElementById('uploading-files-list').innerHTML = '';
   document.getElementById('selected-files-section').classList.add('hidden');
   document.getElementById('btn-submit-upload').disabled = true;
+
+  // Count existing files for the active row to enforce the 5 document limit per cell/row
+  const activeRowData = state.sheetRows.find(r => r.excel_row === state.activeUploadRow);
+  let existingFiles = [];
+  if (activeRowData) {
+    existingFiles = activeRowData.evidence_files || [];
+    if (existingFiles.length === 0 && activeRowData.evidence_url) {
+      existingFiles = [{
+        name: activeRowData.evidence_file_name || 'Document',
+        url: activeRowData.evidence_url,
+        id: activeRowData.sharepoint_file_id || ''
+      }];
+    }
+  }
+
+  const existingCount = existingFiles.length;
+  const isReplace = !!state.activeReplaceFileId;
+  const remaining = 5 - existingCount;
+
+  // Add/Update limit info header in the upload modal body
+  let infoElem = document.getElementById('upload-modal-limit-info');
+  if (!infoElem) {
+    infoElem = document.createElement('div');
+    infoElem.id = 'upload-modal-limit-info';
+    infoElem.style.fontSize = '0.85rem';
+    infoElem.style.fontWeight = '600';
+    infoElem.style.padding = '10px 14px';
+    infoElem.style.borderRadius = 'var(--radius-sm)';
+    infoElem.style.marginBottom = '16px';
+    infoElem.style.lineHeight = '1.4';
+    
+    const body = document.querySelector('#upload-modal .modal-body');
+    const zone = document.getElementById('drag-drop-zone');
+    body.insertBefore(infoElem, zone);
+  }
+
+  if (isReplace) {
+    infoElem.style.backgroundColor = 'var(--status-inprogress-bg)';
+    infoElem.style.color = 'var(--status-inprogress)';
+    infoElem.style.border = '1px solid var(--status-inprogress)';
+    infoElem.innerHTML = `<strong>Mode: Replace Evidence</strong><br>Replacing an existing file. This will keep the net count at ${existingCount}/5 documents.`;
+  } else {
+    if (remaining <= 0) {
+      infoElem.style.backgroundColor = 'var(--status-notstarted-bg)';
+      infoElem.style.color = 'var(--status-notstarted)';
+      infoElem.style.border = '1px solid var(--status-notstarted)';
+      infoElem.innerHTML = `<strong>Upload Limit Reached (5/5)</strong><br>This control cell already has 5 documents uploaded. You cannot upload any more.`;
+    } else {
+      infoElem.style.backgroundColor = '#f0fdf4';
+      infoElem.style.color = '#15803d';
+      infoElem.style.border = '1px solid #bbf7d0';
+      infoElem.innerHTML = `<strong>Document Limit Info</strong><br>Currently uploaded: <strong>${existingCount}/5</strong>. You can upload up to <strong>${remaining}</strong> more document${remaining > 1 ? 's' : ''}.`;
+    }
+  }
+
+  // Deactivate drag-drop zone if we are at limit and not replacing
+  const dragDropZone = document.getElementById('drag-drop-zone');
+  if (remaining <= 0 && !isReplace) {
+    dragDropZone.style.pointerEvents = 'none';
+    dragDropZone.style.opacity = '0.5';
+    dragDropZone.querySelector('.zone-text').textContent = 'Upload limit of 5 documents reached';
+  } else {
+    dragDropZone.style.pointerEvents = 'auto';
+    dragDropZone.style.opacity = '1';
+    dragDropZone.querySelector('.zone-text').textContent = 'Drag & drop files here or click to browse';
+  }
+
   document.getElementById('upload-modal').classList.remove('hidden');
 }
 
@@ -1611,6 +1741,36 @@ function handleFileSelection(e) {
 }
 
 function handleDroppedFiles(fileList) {
+  // Count existing files for the active row to enforce the 5 document limit per cell/row
+  const activeRowData = state.sheetRows.find(r => r.excel_row === state.activeUploadRow);
+  let existingFiles = [];
+  if (activeRowData) {
+    existingFiles = activeRowData.evidence_files || [];
+    if (existingFiles.length === 0 && activeRowData.evidence_url) {
+      existingFiles = [{
+        name: activeRowData.evidence_file_name || 'Document',
+        url: activeRowData.evidence_url,
+        id: activeRowData.sharepoint_file_id || ''
+      }];
+    }
+  }
+
+  const existingCount = existingFiles.length;
+  const isReplace = !!state.activeReplaceFileId;
+  const remaining = 5 - existingCount;
+
+  if (isReplace) {
+    if (fileList.length > 1) {
+      alert("You can only upload 1 file when replacing an existing document.");
+      return;
+    }
+  } else {
+    if (fileList.length > remaining) {
+      alert(`Limit exceeded! You can only upload up to ${remaining} more document${remaining > 1 ? 's' : ''} (Current: ${existingCount}/5 documents).`);
+      return;
+    }
+  }
+
   state.filesToUpload = Array.from(fileList).map(file => ({
     rawFile: file,
     name: file.name,
@@ -1711,7 +1871,7 @@ async function performAxiosUploads() {
   }
 }
 
-function openEditCellModal(rowNum, currentValue) {
+function openEditCellModal(rowNum, columnName, currentValue) {
   let modal = document.getElementById('edit-cell-modal');
   if (!modal) {
     modal = document.createElement('div');
@@ -1721,12 +1881,12 @@ function openEditCellModal(rowNum, currentValue) {
     modal.innerHTML = `
       <div class="modal-card modal-card-sm" style="max-width: 480px;">
         <div class="modal-header">
-          <h3 class="modal-title">Edit Suggestive Test</h3>
+          <h3 class="modal-title" id="edit-cell-modal-title">Edit Cell</h3>
           <button id="close-edit-cell-modal" class="modal-close-btn">&times;</button>
         </div>
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label" for="edit-cell-textarea" style="font-weight:600; margin-bottom:8px; display:block;">Suggestive Test Performed (Excel Row <span id="edit-cell-row-label"></span>)</label>
+            <label class="form-label" for="edit-cell-textarea" style="font-weight:600; margin-bottom:8px; display:block;"><span id="edit-cell-column-label"></span> (Excel Row <span id="edit-cell-row-label"></span>)</label>
             <textarea id="edit-cell-textarea" class="form-input" style="height: 140px; font-family: inherit; font-size: 0.85rem; padding: 12px; resize: vertical; line-height: 1.4; border-radius: var(--radius-sm); border: 1px solid var(--border-color); width: 100%; box-sizing: border-box;"></textarea>
           </div>
         </div>
@@ -1743,27 +1903,261 @@ function openEditCellModal(rowNum, currentValue) {
     modal.querySelector('#btn-submit-edit-cell').addEventListener('click', async () => {
       const value = modal.querySelector('#edit-cell-textarea').value;
       const row = state.activeEditCellRow;
+      const col = state.activeEditCellColumn;
       modal.classList.add('hidden');
-      showToast("Updating Suggestive Test in SharePoint...");
+      showToast(`Updating cell in SharePoint...`);
       try {
         const formData = new FormData();
         formData.append("audit_id", state.selectedAuditId);
         formData.append("rcm_id", state.selectedControlId);
         formData.append("row_number", row);
         formData.append("value", value);
+        formData.append("column_name", col);
         formData.append("user_email", state.currentUserEmail);
         
         await axios.post("/update-rcm-cell", formData);
-        showToast("Suggestive Test updated successfully!");
+        showToast("Cell updated successfully!");
         navigateTo('rcm-viewer');
       } catch (err) {
-        showToast("Failed to update Suggestive Test.");
+        showToast("Failed to update cell.");
       }
     });
   }
 
   state.activeEditCellRow = rowNum;
+  state.activeEditCellColumn = columnName;
+  modal.querySelector('#edit-cell-modal-title').textContent = `Edit ${columnName}`;
+  modal.querySelector('#edit-cell-column-label').textContent = columnName;
   modal.querySelector('#edit-cell-row-label').textContent = rowNum;
   modal.querySelector('#edit-cell-textarea').value = currentValue;
   modal.classList.remove('hidden');
+}
+
+async function refreshUserSelector() {
+  const userSelector = document.getElementById('header-user-selector');
+  if (!userSelector) return;
+  
+  try {
+    const res = await axios.get('/admin/officers');
+    const officers = res.data;
+    
+    // Clear old options
+    userSelector.innerHTML = '';
+    
+    officers.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.email;
+      opt.textContent = `${o.name} (${o.email})`;
+      opt.style.color = '#1f2937';
+      userSelector.appendChild(opt);
+    });
+    
+    // Restore selected value if present
+    if (officers.length > 0) {
+      if (!officers.find(o => o.email === state.currentUserEmail)) {
+        state.currentUserEmail = officers[0].email;
+      }
+      userSelector.value = state.currentUserEmail;
+    }
+  } catch (error) {
+    console.error("Failed to load dynamic officers list", error);
+  }
+}
+
+function openUserModal() {
+  document.getElementById('user-name-input').value = '';
+  document.getElementById('user-email-input').value = '';
+  document.getElementById('user-role-select').value = 'Admin';
+  document.getElementById('create-user-modal').classList.remove('hidden');
+}
+
+function closeUserModal() {
+  document.getElementById('create-user-modal').classList.add('hidden');
+}
+
+async function submitCreateUser() {
+  const name = document.getElementById('user-name-input').value.trim();
+  const email = document.getElementById('user-email-input').value.trim();
+  const role = document.getElementById('user-role-select').value;
+  
+  if (!name || !email) {
+    showToast("Please fill out both Full Name and Email ID.");
+    return;
+  }
+  
+  // Basic email validation
+  if (!email.includes('@')) {
+    showToast("Please enter a valid Email ID.");
+    return;
+  }
+  
+  showToast("Registering new user and provisioning SharePoint directory...");
+  
+  try {
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("email", email);
+    formData.append("role", role);
+    
+    const res = await axios.post("/admin/add-officer", formData);
+    showToast(`Successfully registered ${name}!`);
+    closeUserModal();
+    
+    // Set newly created user as the active user
+    state.currentUserEmail = email;
+    
+    // Refresh user selector and reload dashboard
+    await refreshUserSelector();
+    navigateTo('dashboard');
+  } catch (error) {
+    console.error("Failed to register user", error);
+    showToast("Error registering user. Try again.");
+  }
+}
+
+// ----------------------------------------------------
+// 9. LOB & Custom RCM Handlers
+// ----------------------------------------------------
+const LOB_TEMPLATES = {
+  Guidelines: [
+    'RCM-Access-Controls-Q2',
+    'RCM-Change-Management-Q2'
+  ],
+  Legal: [
+    'RCM-Legal-Compliance-2025',
+    'RCM-Vendor-Contracts-Review'
+  ],
+  RBI: [
+    'RCM-RBI-ITGC-Controls',
+    'RCM-KYC-Verification-Process'
+  ],
+  SEBI: [
+    'RCM-SEBI-Internal-Audit',
+    'RCM-Insider-Trading-Prevention'
+  ]
+};
+
+function populateRcmTemplates() {
+  const lobSelect = document.getElementById('lob-select');
+  const templateSelect = document.getElementById('rcm-template-select');
+  if (!lobSelect || !templateSelect) return;
+  
+  const selectedLob = lobSelect.value;
+  const templates = LOB_TEMPLATES[selectedLob] || [];
+  
+  templateSelect.innerHTML = '';
+  templates.forEach(tpl => {
+    const opt = document.createElement('option');
+    opt.value = tpl;
+    opt.textContent = tpl;
+    templateSelect.appendChild(opt);
+  });
+}
+
+function openMapRcmLobModal() {
+  const modal = document.getElementById('map-rcm-lob-modal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    const lobSelect = document.getElementById('lob-select');
+    if (lobSelect) {
+      lobSelect.value = 'Guidelines';
+    }
+    populateRcmTemplates();
+  }
+}
+
+function closeMapRcmLobModal() {
+  const modal = document.getElementById('map-rcm-lob-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+}
+
+function openUploadCustomRcmModal() {
+  const modal = document.getElementById('upload-custom-rcm-modal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    const nameInput = document.getElementById('custom-rcm-name-input');
+    const fileInput = document.getElementById('custom-rcm-file-input');
+    if (nameInput) nameInput.value = '';
+    if (fileInput) fileInput.value = '';
+  }
+}
+
+function closeUploadCustomRcmModal() {
+  const modal = document.getElementById('upload-custom-rcm-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+}
+
+async function submitMapRcmLob() {
+  const templateSelect = document.getElementById('rcm-template-select');
+  if (!templateSelect) return;
+  const rcmName = templateSelect.value;
+  if (!rcmName) {
+    showToast("Please select an RCM Template.");
+    return;
+  }
+  
+  closeMapRcmLobModal();
+  showToast(`Mapping RCM template "${rcmName}"...`);
+  
+  const formData = new FormData();
+  formData.append("audit_id", state.selectedAuditId);
+  formData.append("control_name", rcmName);
+  formData.append("user_email", state.currentUserEmail);
+  
+  try {
+    await axios.post("/create-control-folder", formData);
+    showToast(`RCM template "${rcmName}" mapped successfully.`);
+  } catch (err) {
+    console.error("Failed to map RCM template", err);
+    showToast("Failed to map RCM template.");
+  }
+  navigateTo('rcms');
+}
+
+async function submitUploadCustomRcm() {
+  const nameInput = document.getElementById('custom-rcm-name-input');
+  const fileInput = document.getElementById('custom-rcm-file-input');
+  if (!nameInput || !fileInput) return;
+  
+  const rcmName = nameInput.value.trim();
+  const files = fileInput.files;
+  
+  if (!rcmName) {
+    showToast("Please enter an RCM Workbook Name.");
+    return;
+  }
+  if (files.length === 0) {
+    showToast("Please select an Excel file (.xlsx) to upload.");
+    return;
+  }
+  
+  const file = files[0];
+  if (!file.name.endsWith('.xlsx')) {
+    showToast("Only .xlsx Excel files are supported.");
+    return;
+  }
+  
+  closeUploadCustomRcmModal();
+  showToast(`Uploading custom RCM "${rcmName}"...`);
+  
+  const formData = new FormData();
+  formData.append("audit_id", state.selectedAuditId);
+  formData.append("control_name", rcmName);
+  formData.append("file", file);
+  formData.append("user_email", state.currentUserEmail);
+  
+  try {
+    await axios.post("/upload-custom-rcm", formData, {
+      headers: { "Content-Type": "multipart/form-data" }
+    });
+    showToast(`Successfully uploaded custom RCM "${rcmName}"!`);
+  } catch (err) {
+    console.error("Failed to upload custom RCM", err);
+    showToast("Failed to upload custom RCM.");
+  }
+  navigateTo('rcms');
 }

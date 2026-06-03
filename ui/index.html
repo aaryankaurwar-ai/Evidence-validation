@@ -73,6 +73,9 @@
             <option value="aaryan@company.com" style="color: #1f2937;">Aaryan Kaurwar (aaryan@company.com)</option>
             <option value="sonal@company.com" style="color: #1f2937;">Sonal Saxena (sonal@company.com)</option>
           </select>
+          <button id="header-add-user-btn" style="background: rgba(255,255,255,0.25); color: #ffffff; border: 1px solid rgba(255,255,255,0.4); padding: 6px 12px; border-radius: 4px; font-weight: 600; cursor: pointer; outline: none; font-family: inherit; font-size: 0.82rem; display: flex; align-items: center; gap: 4px; transition: background 0.2s;">
+            <span style="font-weight: 700;">+</span> User
+          </button>
         </div>
       </header>
 
@@ -80,9 +83,6 @@
       <div class="nav-tabs-bar">
         <div class="tabs-list">
           <button class="tab-item active" data-tab="my-files">My Files</button>
-          <button class="tab-item" data-tab="shared">Shared with Me</button>
-          <button class="tab-item" data-tab="recent">Recent</button>
-          <button class="tab-item" data-tab="trash">Trash</button>
         </div>
       </div>
 
@@ -151,6 +151,92 @@
       <div class="modal-footer">
         <button id="btn-cancel-create" class="btn btn-secondary">Cancel</button>
         <button id="btn-submit-create" class="btn btn-primary">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE USER MODAL -->
+  <div id="create-user-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-sm" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Compliance User</h3>
+        <button id="close-user-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="user-name-input" class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Full Name</label>
+          <input type="text" id="user-name-input" class="form-input" placeholder="e.g. Sarah Jenkins" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="user-email-input" class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Email ID</label>
+          <input type="email" id="user-email-input" class="form-input" placeholder="e.g. sarah@company.com" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        </div>
+        <div class="form-group">
+          <label for="user-role-select" class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Role</label>
+          <select id="user-role-select" class="form-select" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); outline: none; font-family: inherit; font-size: 0.85rem;">
+            <option value="Admin">Admin</option>
+            <option value="Auditor">Auditor</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+        <button id="btn-cancel-user" class="btn btn-secondary">Cancel</button>
+        <button id="btn-submit-user" class="btn btn-primary" style="background-color: var(--status-complete); font-weight: 700;">Add User</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP RCM BY LOB MODAL -->
+  <div id="map-rcm-lob-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-sm" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Map RCM by Line of Business</h3>
+        <button id="close-map-rcm-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="lob-select" class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Line of Business (LOB)</label>
+          <select id="lob-select" class="form-select" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); outline: none; font-family: inherit; font-size: 0.85rem;">
+            <option value="Guidelines">Internal Guidelines</option>
+            <option value="Legal">Legal</option>
+            <option value="RBI">RBI</option>
+            <option value="SEBI">SEBI</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rcm-template-select" class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">RCM Template</label>
+          <select id="rcm-template-select" class="form-select" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); outline: none; font-family: inherit; font-size: 0.85rem;">
+            <!-- Dynamic options -->
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+        <button id="btn-cancel-map-rcm" class="btn btn-secondary">Cancel</button>
+        <button id="btn-submit-map-rcm" class="btn btn-primary" style="font-weight: 700;">Map RCM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD CUSTOM RCM MODAL -->
+  <div id="upload-custom-rcm-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-sm" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Custom RCM</h3>
+        <button id="close-upload-custom-rcm-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="custom-rcm-name-input" class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">RCM Workbook Name</label>
+          <input type="text" id="custom-rcm-name-input" class="form-input" placeholder="e.g. My-Custom-RCM" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+        </div>
+        <div class="form-group">
+          <label for="custom-rcm-file-input" class="form-label" style="font-weight: 600; margin-bottom: 6px; display: block;">Select RCM Excel File (.xlsx)</label>
+          <input type="file" id="custom-rcm-file-input" accept=".xlsx" style="width: 100%; box-sizing: border-box; padding: 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); outline: none; font-family: inherit; font-size: 0.85rem;">
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+        <button id="btn-cancel-upload-custom-rcm" class="btn btn-secondary">Cancel</button>
+        <button id="btn-submit-upload-custom-rcm" class="btn btn-primary" style="background-color: var(--status-inprogress); border: none; font-weight: 700; color: white;">Upload & Map</button>
       </div>
     </div>
   </div>

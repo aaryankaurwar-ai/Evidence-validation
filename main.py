@@ -32,7 +32,8 @@ from database.metadata_store import (
     get_officers,
     get_rcm_evidence_mappings,
     set_rcm_evidence_mapping,
-    delete_rcm_evidence_mapping
+    delete_rcm_evidence_mapping,
+    clear_rcm_evidence_mappings
 )
 
 # Initialize FastAPI App
@@ -388,12 +389,47 @@ async def create_control_folder(
     logger.info(f"Creating control folder: {ctrl_id} inside {audit_id}")
     
     try:
+        # Clear any stale RCM evidence mappings and cached Excel sheet on mapping to prevent old files from showing up
+        clear_rcm_evidence_mappings(audit_id, ctrl_id)
+        cache_file_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{ctrl_id}.xlsx")
+        if os.path.exists(cache_file_path):
+            os.remove(cache_file_path)
+
         audit_path = f"Master Folder/Users/{user_email}/{audit_id}"
         
         # 1. Call SharePoint
         create_folder(audit_path, ctrl_id)
         
-        # 2. Update local metadata
+        # 2. Create Evidence subfolder
+        ctrl_path = f"{audit_path}/{ctrl_id}"
+        ensure_folder(ctrl_path, "Evidence")
+        
+        # 3. Duplicate template local excel workbook and upload it
+        file_name = f"{ctrl_id}.xlsx"
+        template_file = "Reimbuersement Policy TEST - MAIN.xlsx"
+        local_temp_copy = os.path.join(TEMP_UPLOAD_DIR, file_name)
+        shutil.copyfile(template_file, local_temp_copy)
+        
+        import openpyxl
+        wb = openpyxl.load_workbook(local_temp_copy)
+        sheet = wb.active
+        for r in range(6, sheet.max_row + 1):
+            sheet.cell(row=r, column=44).value = None
+        wb.save(local_temp_copy)
+        
+        # 4. Upload sheet to SharePoint RCM Folder root
+        upload_file_to_sharepoint(
+            user_email=user_email,
+            audit_name=audit_id,
+            rcm_id=ctrl_id,
+            local_file_path=local_temp_copy
+        )
+        
+        # Clean up local temporary copy
+        if os.path.exists(local_temp_copy):
+            os.remove(local_temp_copy)
+        
+        # 5. Update local metadata
         set_control_status(audit_id, ctrl_id, "Not Started")
         
         # 3. Log activity
@@ -424,6 +460,83 @@ async def create_control_folder(
             "audit_id": audit_id,
             "status_value": "Not Started",
             "warning": "SharePoint offline. Control folder added in local cache."
+        }
+
+@app.post("/upload-custom-rcm")
+async def upload_custom_rcm(
+    audit_id: str = Form(...),
+    control_name: str = Form(...),
+    file: UploadFile = File(...),
+    user_email: str = Form("rajan@company.com")
+):
+    """
+    Creates a new Control / RCM folder on SharePoint and uploads the user's custom RCM spreadsheet.
+    """
+    user_email = user_email.strip().lower()
+    ctrl_id = sanitize_sharepoint_name(control_name)
+    file_name = f"{ctrl_id}.xlsx"
+    
+    logger.info(f"Uploading custom RCM '{ctrl_id}' inside {audit_id} from {file.filename}")
+    
+    # Save file locally temporarily
+    temp_file_path = os.path.join(TEMP_UPLOAD_DIR, file_name)
+    try:
+        # Clear any stale RCM evidence mappings and cached Excel sheet on mapping to prevent old files from showing up
+        clear_rcm_evidence_mappings(audit_id, ctrl_id)
+        cache_file_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{ctrl_id}.xlsx")
+        if os.path.exists(cache_file_path):
+            os.remove(cache_file_path)
+
+        with open(temp_file_path, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+            
+        audit_path = f"Master Folder/Users/{user_email}/{audit_id}"
+        
+        # 1. Create Control Folder
+        create_folder(audit_path, ctrl_id)
+        
+        # 2. Create Evidence subfolder
+        ctrl_path = f"{audit_path}/{ctrl_id}"
+        ensure_folder(ctrl_path, "Evidence")
+        
+        # 3. Upload sheet to SharePoint RCM Folder root
+        upload_file_to_sharepoint(
+            user_email=user_email,
+            audit_name=audit_id,
+            rcm_id=ctrl_id,
+            local_file_path=temp_file_path
+        )
+        
+        # Clean up temp file
+        if os.path.exists(temp_file_path):
+            os.remove(temp_file_path)
+            
+        # 4. Update local metadata
+        set_control_status(audit_id, ctrl_id, "Not Started")
+        
+        log_activity(
+            action="UPLOAD_CUSTOM_RCM",
+            details=f"Uploaded custom RCM '{ctrl_id}' under Audit '{audit_id}'",
+            user_email=user_email
+        )
+        
+        return {"status": "Success", "rcm_id": ctrl_id}
+        
+    except Exception as e:
+        logger.error(f"Failed to upload custom RCM: {str(e)}")
+        if os.path.exists(temp_file_path):
+            os.remove(temp_file_path)
+        # Local fallback
+        set_control_status(audit_id, ctrl_id, "Not Started")
+        log_activity(
+            action="UPLOAD_CUSTOM_RCM_FALLBACK",
+            details=f"Created local fallback custom RCM '{ctrl_id}' under '{audit_id}' (SharePoint offline)",
+            user_email=user_email
+        )
+        return {
+            "status": "Fallback Success",
+            "rcm_id": ctrl_id,
+            "warning": "SharePoint offline. Custom RCM mapped locally only."
         }
 
 # =====================================================================
@@ -805,8 +918,90 @@ async def delete_file(file_id: str, user_email: str = Query("rajan@company.com")
 async def admin_get_officers():
     """
     Returns list of all active compliance officers.
+    Dynamically synchronizes the local database metadata with active folders on SharePoint.
     """
-    return get_officers()
+    data = load_data()
+    officers = data.get("officers", [])
+    
+    try:
+        # 1. Fetch physical folders inside Master Folder/Users/ from SharePoint
+        sp_items = list_files("Master Folder/Users")
+        active_emails = {item["name"].strip().lower() for item in sp_items if item["type"] == "folder"}
+        
+        # 2. Filter local officers list to only retain those whose folder exists on SharePoint
+        # Keep rajan, aaryan, and sonal as absolute permanent defaults, but filter others dynamically
+        synced_officers = []
+        modified = False
+        
+        for o in officers:
+            email = o.get("email", "").strip().lower()
+            if email in active_emails or email in {"rajan@company.com", "aaryan@company.com", "sonal@company.com"}:
+                synced_officers.append(o)
+            else:
+                logger.info(f"Dynamically removing deleted officer '{o['name']}' ({email}) - folder missing on SharePoint")
+                modified = True
+                
+        if modified:
+            data["officers"] = synced_officers
+            save_data(data)
+            officers = synced_officers
+            
+    except Exception as e:
+        logger.error(f"Failed to synchronize officers list with SharePoint: {str(e)}")
+        
+    return officers
+
+@app.post("/admin/add-officer")
+async def add_new_officer(
+    name: str = Form(...),
+    email: str = Form(...),
+    role: str = Form("Officer")
+):
+    """
+    Registers a new compliance officer/user (Admin or Auditor).
+    Automatically provisions their root directory on SharePoint under Master Folder/Users/{email}.
+    """
+    name = name.strip()
+    email = email.strip().lower()
+    role = role.strip()
+    logger.info(f"Registering new officer: {name} ({email}) with role {role}")
+    
+    try:
+        # 1. Provision folder in SharePoint: Master Folder/Users/{email}
+        ensure_folder("Master Folder/Users", email)
+        
+        # 2. Add to metadata store
+        from database.metadata_store import add_officer
+        success = add_officer(name=name, email=email, role=role)
+        
+        if not success:
+            raise HTTPException(status_code=400, detail="Officer already exists.")
+            
+        log_activity(
+            action="ADD_OFFICER",
+            details=f"Registered officer '{name}' ({email}) with role '{role}' and provisioned SharePoint root folder",
+            user_email=email
+        )
+        return {"status": "Success", "name": name, "email": email, "role": role}
+        
+    except Exception as e:
+        logger.error(f"Failed to register officer on SharePoint: {str(e)}")
+        # Fallback local registration
+        from database.metadata_store import add_officer
+        success = add_officer(name=name, email=email, role=role)
+        
+        log_activity(
+            action="ADD_OFFICER_FALLBACK",
+            details=f"Registered local fallback officer '{name}' ({email}) with role '{role}' (SharePoint offline)",
+            user_email=email
+        )
+        return {
+            "status": "Fallback Success",
+            "name": name,
+            "email": email,
+            "role": role,
+            "warning": "SharePoint offline. Officer registered locally only."
+        }
 
 @app.get("/admin/officer/{officer_id}/audits")
 async def admin_get_officer_audits(officer_id: str):
@@ -877,6 +1072,25 @@ def get_sharepoint_item_by_path(path: str):
     response = requests.get(url, headers=headers)
     response.raise_for_status()
     return response.json()
+
+def get_dynamic_controls_count(user_email: str, audit_id: str, rcm_name: str) -> int:
+    """
+    Parses RCM Excel file dynamically to return the exact count of controls.
+    Checks the local cache directory first, then falls back to the base template.
+    """
+    cache_file_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_name}.xlsx")
+    target_path = cache_file_path if os.path.exists(cache_file_path) else "Reimbuersement Policy TEST - MAIN.xlsx"
+    
+    if os.path.exists(target_path):
+        try:
+            from parsers.excel_parser import parse_audit_excel
+            rows = parse_audit_excel(target_path)
+            return len(rows)
+        except Exception as e:
+            logger.error(f"Failed to dynamically parse control count for {rcm_name}: {str(e)}")
+            
+    # Fallback to name-based logic if files are missing or parsing fails
+    return 12 if "Access" in rcm_name else (8 if "Change" in rcm_name else 5)
 
 @app.get("/audit/{audit_id}/rcms")
 async def fetch_audit_rcms(audit_id: str, user_email: str = Query("rajan@company.com")):
@@ -983,7 +1197,7 @@ async def fetch_audit_rcms(audit_id: str, user_email: str = Query("rajan@company
             
             rcm_list.append({
                 "rcm_id": rcm,
-                "controls_count": 12 if "Access" in rcm else (8 if "Change" in rcm else 5),
+                "controls_count": get_dynamic_controls_count(user_email, audit_id, rcm),
                 "files_count": files_count,
                 "last_modified": "May 26, 2026",
                 "status": status
@@ -1011,7 +1225,7 @@ async def fetch_audit_rcms(audit_id: str, user_email: str = Query("rajan@company
             status = get_control_status(audit_id, rcm)
             rcm_list.append({
                 "rcm_id": rcm,
-                "controls_count": 12 if "Access" in rcm else (8 if "Change" in rcm else 5),
+                "controls_count": get_dynamic_controls_count(user_email, audit_id, rcm),
                 "files_count": 0,
                 "last_modified": "May 26, 2026",
                 "status": status
@@ -1242,52 +1456,87 @@ async def upload_rcm_evidence(
         file_name_rcm = f"{rcm_id}.xlsx"
         rcm_path = f"Master Folder/Users/{user_email}/{audit_id}/{rcm_id}/{file_name_rcm}"
         
-        # Download current sheet
-        item_rcm = get_sharepoint_item_by_path(rcm_path)
-        local_rcm_path = download_from_sharepoint_url(item_rcm["@microsoft.graph.downloadUrl"], file_name_rcm)
+        try:
+            # Download current sheet
+            item_rcm = get_sharepoint_item_by_path(rcm_path)
+            local_rcm_path = download_from_sharepoint_url(item_rcm["@microsoft.graph.downloadUrl"], file_name_rcm)
+            
+            # openpyxl writer operation
+            import openpyxl
+            wb = openpyxl.load_workbook(local_rcm_path)
+            sheet = wb.active
+            
+            # Update mapping inside metadata database first
+            set_rcm_evidence_mapping(
+                audit_id=audit_id,
+                rcm_id=rcm_id,
+                row_number=row_number,
+                control_id=control_id,
+                evidence_file_name=file_name,
+                sharepoint_file_id=uploaded_item["id"],
+                shareable_link=shareable_link,
+                uploaded_by=user_email,
+                replace_file_id=replace_file_id
+            )
+            
+            # Query all mapped links of this row from metadata store to form a clean list
+            row_mappings = [m for m in get_rcm_evidence_mappings(audit_id, rcm_id) if m["row_number"] == row_number]
+            links_str = ", ".join(m["shareable_link"] for m in row_mappings)
+            
+            sheet.cell(row=row_number, column=44).value = links_str
+            wb.save(local_rcm_path)
+            
+            # Upload updated workbook back to SharePoint
+            encoded_rcm_path = urllib.parse.quote(rcm_path)
+            rcm_upload_url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/root:/{encoded_rcm_path}:/content"
+            with open(local_rcm_path, "rb") as fd:
+                res_rcm = requests.put(rcm_upload_url, headers=headers, data=fd)
+            res_rcm.raise_for_status()
+            
+            # 6. Synchronize local spreadsheet cache
+            cache_file_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_id}.xlsx")
+            shutil.copyfile(local_rcm_path, cache_file_path)
+            logger.info(f"Updated local RCM cache workbook at {cache_file_path}")
+            
+            # Clean up local temporary copy
+            if os.path.exists(local_rcm_path):
+                os.remove(local_rcm_path)
+        except Exception as e_excel:
+            logger.error(f"SharePoint Excel modification failed, but evidence was successfully uploaded to SharePoint. Reason: {str(e_excel)}")
+            
+            # Still update mapping inside metadata database pointing to the successful SharePoint upload!
+            set_rcm_evidence_mapping(
+                audit_id=audit_id,
+                rcm_id=rcm_id,
+                row_number=row_number,
+                control_id=control_id,
+                evidence_file_name=file_name,
+                sharepoint_file_id=uploaded_item["id"],
+                shareable_link=shareable_link,
+                uploaded_by=user_email,
+                replace_file_id=replace_file_id
+            )
+            
+            # Update local cache Excel if possible
+            cache_file_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_id}.xlsx")
+            if not os.path.exists(cache_file_path):
+                cache_file_path = "Reimbuersement Policy TEST - MAIN.xlsx"
+            try:
+                import openpyxl
+                wb = openpyxl.load_workbook(cache_file_path)
+                sheet = wb.active
+                row_mappings = [m for m in get_rcm_evidence_mappings(audit_id, rcm_id) if m["row_number"] == row_number]
+                links_str = ", ".join(m["shareable_link"] for m in row_mappings)
+                sheet.cell(row=row_number, column=44).value = links_str
+                dest_cache_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_id}.xlsx")
+                wb.save(dest_cache_path)
+                logger.info(f"Fallback Excel spreadsheet synchronized locally at {dest_cache_path}")
+            except Exception as e_cache:
+                logger.error(f"Failed to update local cache Excel during fallback: {str(e_cache)}")
         
-        # openpyxl writer operation
-        import openpyxl
-        wb = openpyxl.load_workbook(local_rcm_path)
-        sheet = wb.active
-        
-        # Update mapping inside metadata database first
-        set_rcm_evidence_mapping(
-            audit_id=audit_id,
-            rcm_id=rcm_id,
-            row_number=row_number,
-            control_id=control_id,
-            evidence_file_name=file_name,
-            sharepoint_file_id=uploaded_item["id"],
-            shareable_link=shareable_link,
-            uploaded_by=user_email,
-            replace_file_id=replace_file_id
-        )
-        
-        # Query all mapped links of this row from metadata store to form a clean list
-        row_mappings = [m for m in get_rcm_evidence_mappings(audit_id, rcm_id) if m["row_number"] == row_number]
-        links_str = ", ".join(m["shareable_link"] for m in row_mappings)
-        
-        sheet.cell(row=row_number, column=44).value = links_str
-        wb.save(local_rcm_path)
-        
-        # Upload updated workbook back to SharePoint
-        encoded_rcm_path = urllib.parse.quote(rcm_path)
-        rcm_upload_url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/root:/{encoded_rcm_path}:/content"
-        with open(local_rcm_path, "rb") as fd:
-            res_rcm = requests.put(rcm_upload_url, headers=headers, data=fd)
-        res_rcm.raise_for_status()
-        
-        # 6. Synchronize local spreadsheet cache
-        cache_file_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_id}.xlsx")
-        shutil.copyfile(local_rcm_path, cache_file_path)
-        logger.info(f"Updated local RCM cache workbook at {cache_file_path}")
-        
-        # 7. Clean up temporary files
+        # Clean up temporary upload file
         if os.path.exists(temp_file_path):
             os.remove(temp_file_path)
-        if os.path.exists(local_rcm_path):
-            os.remove(local_rcm_path)
             
         # Update control status
         set_control_status(audit_id, rcm_id, "In Progress")
@@ -1509,13 +1758,14 @@ async def update_rcm_cell(
     rcm_id: str = Form(...),
     row_number: int = Form(...),
     value: str = Form(...),
+    column_name: str = Form("Suggestive Test Performed"),
     user_email: str = Form("rajan@company.com")
 ):
     """
-    Updates a specific cell value (Suggestive Test Performed - Column AQ/43) in SharePoint RCM spreadsheet.
+    Updates a specific cell value in SharePoint RCM spreadsheet resolving column dynamically by name.
     """
     user_email = user_email.strip().lower()
-    logger.info(f"Updating RCM cell row {row_number} Suggestive Test Performed with: '{value[:30]}...'")
+    logger.info(f"Updating RCM cell row {row_number} '{column_name}' with: '{value[:30]}...'")
     
     try:
         access_token = get_access_token()
@@ -1532,8 +1782,24 @@ async def update_rcm_cell(
         wb = openpyxl.load_workbook(local_rcm_path)
         sheet = wb.active
         
-        # Update Column 43 (AQ) - Suggestive Test Performed
-        sheet.cell(row=row_number, column=43).value = value
+        # Resolve column index by column_name matching row 5 header
+        col_idx = None
+        for c in range(1, sheet.max_column + 1):
+            val = sheet.cell(row=5, column=c).value
+            if val and str(val).strip().lower() == column_name.strip().lower():
+                col_idx = c
+                break
+                
+        if col_idx is None:
+            # Fallbacks
+            if "suggestive" in column_name.lower():
+                col_idx = 43
+            elif "evidence" in column_name.lower():
+                col_idx = 44
+            else:
+                col_idx = 43 # generic fallback
+                
+        sheet.cell(row=row_number, column=col_idx).value = value
         wb.save(local_rcm_path)
         
         # Re-upload back to SharePoint
@@ -1559,8 +1825,8 @@ async def update_rcm_cell(
             os.remove(local_rcm_path)
             
         log_activity(
-            action="UPDATE_SUGGESTIVE_TEST",
-            details=f"Updated Suggestive Test cell for row {row_number} in RCM '{rcm_id}'",
+            action="UPDATE_RCM_CELL",
+            details=f"Updated cell '{column_name}' for row {row_number} in RCM '{rcm_id}'",
             user_email=user_email
         )
         return {"status": "Success"}
@@ -1576,15 +1842,30 @@ async def update_rcm_cell(
         import openpyxl
         wb = openpyxl.load_workbook(cache_file_path)
         sheet = wb.active
-        sheet.cell(row=row_number, column=43).value = value
+        
+        # Resolve column index by column_name matching row 5 header
+        col_idx = None
+        for c in range(1, sheet.max_column + 1):
+            val = sheet.cell(row=5, column=c).value
+            if val and str(val).strip().lower() == column_name.strip().lower():
+                col_idx = c
+                break
+                
+        if col_idx is None:
+            if "suggestive" in column_name.lower():
+                col_idx = 43
+            else:
+                col_idx = 43
+                
+        sheet.cell(row=row_number, column=col_idx).value = value
         
         # Save cache
         dest_cache_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_id}.xlsx")
         wb.save(dest_cache_path)
         
         log_activity(
-            action="UPDATE_SUGGESTIVE_TEST_FALLBACK",
-            details=f"Updated local Suggestive Test cell for row {row_number} in RCM '{rcm_id}' (Offline)",
+            action="UPDATE_RCM_CELL_FALLBACK",
+            details=f"Updated local cell '{column_name}' for row {row_number} in RCM '{rcm_id}' (Offline)",
             user_email=user_email
         )
         return {"status": "Fallback Success", "warning": "SharePoint offline. Cell updated in local cache."}
