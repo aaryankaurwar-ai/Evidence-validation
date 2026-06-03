@@ -1003,23 +1003,19 @@ function renderExcelTableViewer(container) {
         }
         
         rowCellsHtml += `<td class="evidence-cell">${evidenceCellHtml}</td>`;
-      } else if (header === 'Suggestive Test Performed') {
-        const cellValue = row[header] !== undefined ? row[header] : '';
-        const extraClass = 'wide-column';
-        const editButtonHtml = isSubmitted ? '' : `
-          <button class="in-cell-btn btn-cell-secondary inline-edit-test-btn" data-row="${rowNum}" style="margin-top: 6px; padding: 2px 6px; font-size: 0.68rem; display: inline-flex; align-items: center; gap: 2px;">✏️ Edit</button>
-        `;
-        const testCellHtml = `
-          <div class="suggestive-test-cell-content">
-            <span class="cell-text-value" id="test-value-${rowNum}">${cellValue || '—'}</span>
-            ${editButtonHtml}
-          </div>
-        `;
-        rowCellsHtml += `<td class="${extraClass}">${testCellHtml}</td>`;
       } else {
         const cellValue = row[header] !== undefined ? row[header] : '';
         const extraClass = isWideColumn(header) ? 'wide-column' : '';
-        rowCellsHtml += `<td class="${extraClass}" title="${cellValue}">${cellValue || '—'}</td>`;
+        const editButtonHtml = isSubmitted ? '' : `
+          <button class="in-cell-btn btn-cell-secondary inline-edit-cell-btn" data-row="${rowNum}" data-column="${header}" style="margin-top: 4px; padding: 1px 4px; font-size: 0.62rem; display: inline-flex; align-items: center; gap: 2px; border-radius: 3px;">✏️ Edit</button>
+        `;
+        const cellContentHtml = `
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <span class="cell-text-value" id="cell-value-${rowNum}-${header.replace(/\s+/g, '-')}" style="white-space: normal; word-break: break-word;">${cellValue || '—'}</span>
+            ${editButtonHtml}
+          </div>
+        `;
+        rowCellsHtml += `<td class="${extraClass}">${cellContentHtml}</td>`;
       }
     });
 
@@ -1094,13 +1090,14 @@ function renderExcelTableViewer(container) {
       });
     });
 
-    // Bind Edit Suggestive Test triggers
-    tableWrapper.querySelectorAll('.inline-edit-test-btn').forEach(btn => {
+    // Bind Edit Cell triggers
+    tableWrapper.querySelectorAll('.inline-edit-cell-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const rowNum = parseInt(e.currentTarget.getAttribute('data-row'));
-        const cellSpan = tableWrapper.querySelector(`#test-value-${rowNum}`);
+        const columnName = e.currentTarget.getAttribute('data-column');
+        const cellSpan = tableWrapper.querySelector(`#cell-value-${rowNum}-${columnName.replace(/\s+/g, '-')}`);
         const currentValue = cellSpan ? cellSpan.textContent : '';
-        openEditCellModal(rowNum, currentValue === '—' ? '' : currentValue);
+        openEditCellModal(rowNum, columnName, currentValue === '—' ? '' : currentValue);
       });
     });
   }
@@ -1874,7 +1871,7 @@ async function performAxiosUploads() {
   }
 }
 
-function openEditCellModal(rowNum, currentValue) {
+function openEditCellModal(rowNum, columnName, currentValue) {
   let modal = document.getElementById('edit-cell-modal');
   if (!modal) {
     modal = document.createElement('div');
@@ -1884,12 +1881,12 @@ function openEditCellModal(rowNum, currentValue) {
     modal.innerHTML = `
       <div class="modal-card modal-card-sm" style="max-width: 480px;">
         <div class="modal-header">
-          <h3 class="modal-title">Edit Suggestive Test</h3>
+          <h3 class="modal-title" id="edit-cell-modal-title">Edit Cell</h3>
           <button id="close-edit-cell-modal" class="modal-close-btn">&times;</button>
         </div>
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label" for="edit-cell-textarea" style="font-weight:600; margin-bottom:8px; display:block;">Suggestive Test Performed (Excel Row <span id="edit-cell-row-label"></span>)</label>
+            <label class="form-label" for="edit-cell-textarea" style="font-weight:600; margin-bottom:8px; display:block;"><span id="edit-cell-column-label"></span> (Excel Row <span id="edit-cell-row-label"></span>)</label>
             <textarea id="edit-cell-textarea" class="form-input" style="height: 140px; font-family: inherit; font-size: 0.85rem; padding: 12px; resize: vertical; line-height: 1.4; border-radius: var(--radius-sm); border: 1px solid var(--border-color); width: 100%; box-sizing: border-box;"></textarea>
           </div>
         </div>
@@ -1906,26 +1903,31 @@ function openEditCellModal(rowNum, currentValue) {
     modal.querySelector('#btn-submit-edit-cell').addEventListener('click', async () => {
       const value = modal.querySelector('#edit-cell-textarea').value;
       const row = state.activeEditCellRow;
+      const col = state.activeEditCellColumn;
       modal.classList.add('hidden');
-      showToast("Updating Suggestive Test in SharePoint...");
+      showToast(`Updating cell in SharePoint...`);
       try {
         const formData = new FormData();
         formData.append("audit_id", state.selectedAuditId);
         formData.append("rcm_id", state.selectedControlId);
         formData.append("row_number", row);
         formData.append("value", value);
+        formData.append("column_name", col);
         formData.append("user_email", state.currentUserEmail);
         
         await axios.post("/update-rcm-cell", formData);
-        showToast("Suggestive Test updated successfully!");
+        showToast("Cell updated successfully!");
         navigateTo('rcm-viewer');
       } catch (err) {
-        showToast("Failed to update Suggestive Test.");
+        showToast("Failed to update cell.");
       }
     });
   }
 
   state.activeEditCellRow = rowNum;
+  state.activeEditCellColumn = columnName;
+  modal.querySelector('#edit-cell-modal-title').textContent = `Edit ${columnName}`;
+  modal.querySelector('#edit-cell-column-label').textContent = columnName;
   modal.querySelector('#edit-cell-row-label').textContent = rowNum;
   modal.querySelector('#edit-cell-textarea').value = currentValue;
   modal.classList.remove('hidden');

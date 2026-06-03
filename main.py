@@ -1758,13 +1758,14 @@ async def update_rcm_cell(
     rcm_id: str = Form(...),
     row_number: int = Form(...),
     value: str = Form(...),
+    column_name: str = Form("Suggestive Test Performed"),
     user_email: str = Form("rajan@company.com")
 ):
     """
-    Updates a specific cell value (Suggestive Test Performed - Column AQ/43) in SharePoint RCM spreadsheet.
+    Updates a specific cell value in SharePoint RCM spreadsheet resolving column dynamically by name.
     """
     user_email = user_email.strip().lower()
-    logger.info(f"Updating RCM cell row {row_number} Suggestive Test Performed with: '{value[:30]}...'")
+    logger.info(f"Updating RCM cell row {row_number} '{column_name}' with: '{value[:30]}...'")
     
     try:
         access_token = get_access_token()
@@ -1781,8 +1782,24 @@ async def update_rcm_cell(
         wb = openpyxl.load_workbook(local_rcm_path)
         sheet = wb.active
         
-        # Update Column 43 (AQ) - Suggestive Test Performed
-        sheet.cell(row=row_number, column=43).value = value
+        # Resolve column index by column_name matching row 5 header
+        col_idx = None
+        for c in range(1, sheet.max_column + 1):
+            val = sheet.cell(row=5, column=c).value
+            if val and str(val).strip().lower() == column_name.strip().lower():
+                col_idx = c
+                break
+                
+        if col_idx is None:
+            # Fallbacks
+            if "suggestive" in column_name.lower():
+                col_idx = 43
+            elif "evidence" in column_name.lower():
+                col_idx = 44
+            else:
+                col_idx = 43 # generic fallback
+                
+        sheet.cell(row=row_number, column=col_idx).value = value
         wb.save(local_rcm_path)
         
         # Re-upload back to SharePoint
@@ -1808,8 +1825,8 @@ async def update_rcm_cell(
             os.remove(local_rcm_path)
             
         log_activity(
-            action="UPDATE_SUGGESTIVE_TEST",
-            details=f"Updated Suggestive Test cell for row {row_number} in RCM '{rcm_id}'",
+            action="UPDATE_RCM_CELL",
+            details=f"Updated cell '{column_name}' for row {row_number} in RCM '{rcm_id}'",
             user_email=user_email
         )
         return {"status": "Success"}
@@ -1825,15 +1842,30 @@ async def update_rcm_cell(
         import openpyxl
         wb = openpyxl.load_workbook(cache_file_path)
         sheet = wb.active
-        sheet.cell(row=row_number, column=43).value = value
+        
+        # Resolve column index by column_name matching row 5 header
+        col_idx = None
+        for c in range(1, sheet.max_column + 1):
+            val = sheet.cell(row=5, column=c).value
+            if val and str(val).strip().lower() == column_name.strip().lower():
+                col_idx = c
+                break
+                
+        if col_idx is None:
+            if "suggestive" in column_name.lower():
+                col_idx = 43
+            else:
+                col_idx = 43
+                
+        sheet.cell(row=row_number, column=col_idx).value = value
         
         # Save cache
         dest_cache_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_id}.xlsx")
         wb.save(dest_cache_path)
         
         log_activity(
-            action="UPDATE_SUGGESTIVE_TEST_FALLBACK",
-            details=f"Updated local Suggestive Test cell for row {row_number} in RCM '{rcm_id}' (Offline)",
+            action="UPDATE_RCM_CELL_FALLBACK",
+            details=f"Updated local cell '{column_name}' for row {row_number} in RCM '{rcm_id}' (Offline)",
             user_email=user_email
         )
         return {"status": "Fallback Success", "warning": "SharePoint offline. Cell updated in local cache."}
