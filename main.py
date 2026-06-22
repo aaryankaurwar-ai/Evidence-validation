@@ -33,8 +33,14 @@ from database.metadata_store import (
     get_rcm_evidence_mappings,
     set_rcm_evidence_mapping,
     delete_rcm_evidence_mapping,
-    clear_rcm_evidence_mappings
+    clear_rcm_evidence_mappings,
+    save_validation_results,
+    get_validation_results
 )
+
+# AI evidence validation imports
+from validation.rcm_validator import validate_row, is_configured as ai_is_configured
+from validation.evidence_extractor import extract_evidence_text
 
 # Initialize FastAPI App
 app = FastAPI(
@@ -1381,6 +1387,183 @@ async def fetch_rcm_sheet(
         except Exception as e_inner:
             raise HTTPException(status_code=500, detail=f"Failed to load RCM rows: {str(e_inner)}")
 
+def _resolve_rcm_excel_path(rcm_name: str, audit_id: str, user_email: str) -> str:
+    """Return a local path to the RCM .xlsx, using the instant cache, then
+    SharePoint, then the bundled offline template — mirroring fetch_rcm_sheet."""
+    cache_file_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_name}.xlsx")
+    if os.path.exists(cache_file_path):
+        return cache_file_path
+
+    try:
+        file_name = f"{rcm_name}.xlsx"
+        file_path = f"Master Folder/Users/{user_email}/{audit_id}/{rcm_name}/{file_name}"
+        item_data = get_sharepoint_item_by_path(file_path)
+        download_url = item_data.get("@microsoft.graph.downloadUrl")
+        if download_url:
+            local_path = download_from_sharepoint_url(download_url, file_name)
+            shutil.copyfile(local_path, cache_file_path)
+            if os.path.exists(local_path):
+                os.remove(local_path)
+            return cache_file_path
+    except Exception as e:
+        logger.warning(f"RCM SharePoint fetch failed during validation, using template. Reason: {e}")
+
+    return "Reimbuersement Policy TEST - MAIN.xlsx"
+
+
+# Map the AI verdict vocabulary to the labels the frontend validator renders.
+_STATUS_LABEL = {
+    "matched": "Valid",
+    "partial_match": "Partially Valid",
+    "mismatched": "Not Valid",
+    "skipped": "Skipped",
+    "error": "Error",
+}
+
+
+@app.post("/rcm/{rcm_name}/validate")
+async def validate_rcm_evidence(
+    rcm_name: str,
+    audit_id: str = Query(...),
+    user_email: str = Query("rajan@company.com")
+):
+    """Run AI evidence validation for every row of an RCM that has an uploaded
+    evidence file. For each row: extract the evidence text from SharePoint and
+    ask the AI whether it proves the 'Suggestive Test Performed'. Results are
+    persisted so the validator can re-display them without re-running."""
+    user_email = user_email.strip().lower()
+    logger.info(f"Validation requested: rcm={rcm_name}, audit={audit_id}, user={user_email}")
+
+    if not ai_is_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="AI validation is not configured. Set OPENAI_API_KEY (and AZURE_OPENAI_ENDPOINT/DEPLOYMENT for Azure) in the backend .env."
+        )
+
+    try:
+        from parsers.excel_parser import parse_audit_excel
+        excel_path = _resolve_rcm_excel_path(rcm_name, audit_id, user_email)
+        parsed_rows = parse_audit_excel(excel_path)
+    except Exception as e:
+        logger.error(f"Validation could not load RCM rows: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to load RCM rows: {str(e)}")
+
+    db_mappings = get_rcm_evidence_mappings(audit_id, rcm_name)
+    mappings_by_row = {}
+    for m in db_mappings:
+        mappings_by_row.setdefault(m["row_number"], []).append(m)
+
+    results = []
+    counts = {"valid": 0, "partial": 0, "not_valid": 0, "skipped": 0, "error": 0}
+
+    for row in parsed_rows:
+        row_num = row["excel_row"]
+        suggestive_test = (row.get("suggestive_test") or "").strip()
+        test_procedure = (row.get("test_procedure") or "").strip()
+        row_mappings = mappings_by_row.get(row_num, [])
+
+        base = {
+            "row_number": row_num,
+            "suggestive_test": suggestive_test,
+            "evidence_files": [m["evidence_file_name"] for m in row_mappings],
+        }
+
+        # No evidence or no test text → skip (nothing to validate against).
+        if not row_mappings or not suggestive_test:
+            reason = "No evidence uploaded" if not row_mappings else "No 'Suggestive Test Performed' text"
+            results.append({**base, "status": "skipped", "label": "Skipped",
+                            "score": None, "remarks": reason, "detail": None})
+            counts["skipped"] += 1
+            continue
+
+        # Gather evidence text from every file mapped to this row.
+        evidence_texts = []
+        extract_errors = []
+        for m in row_mappings:
+            extracted = extract_evidence_text(m.get("shareable_link", ""))
+            if extracted["success"]:
+                evidence_texts.append(f"--- {extracted['file_name']} ---\n{extracted['text']}")
+            else:
+                extract_errors.append(f"{m.get('evidence_file_name', 'file')}: {extracted['error']}")
+
+        if not evidence_texts:
+            results.append({**base, "status": "error", "label": "Error", "score": None,
+                            "remarks": "Could not read evidence: " + "; ".join(extract_errors),
+                            "detail": None})
+            counts["error"] += 1
+            continue
+
+        evidence_content = "\n\n".join(evidence_texts)
+        ai = validate_row(suggestive_test, evidence_content, control_description=test_procedure or None)
+
+        if not ai.get("success"):
+            results.append({**base, "status": "error", "label": "Error", "score": None,
+                            "remarks": ai.get("error", "AI validation failed"), "detail": None})
+            counts["error"] += 1
+            continue
+
+        status = ai["match_status"]
+        label = _STATUS_LABEL.get(status, "Not Valid")
+        if status == "matched":
+            counts["valid"] += 1
+        elif status == "partial_match":
+            counts["partial"] += 1
+        else:
+            counts["not_valid"] += 1
+
+        results.append({
+            **base,
+            "status": status,
+            "label": label,
+            "score": round(ai["match_score"], 2),
+            "remarks": ai.get("reasoning", ""),
+            "detail": {
+                "key_findings": ai.get("key_findings", []),
+                "matched_elements": ai.get("matched_elements", ""),
+                "missing_elements": ai.get("missing_elements", ""),
+                "extra_elements": ai.get("extra_elements", ""),
+            },
+        })
+
+    summary = {
+        "total_evaluated": counts["valid"] + counts["partial"] + counts["not_valid"],
+        "valid": counts["valid"],
+        "partially_valid": counts["partial"],
+        "not_valid": counts["not_valid"],
+        "skipped": counts["skipped"],
+        "error": counts["error"],
+    }
+
+    save_validation_results(audit_id, rcm_name, summary, results)
+    log_activity("VALIDATE_RCM",
+                 f"Ran AI evidence validation on {rcm_name} "
+                 f"({summary['valid']} valid, {summary['partially_valid']} partial, {summary['not_valid']} not valid)",
+                 user_email)
+
+    return {"summary": summary, "results": results, "rcm_id": rcm_name, "audit_id": audit_id}
+
+
+@app.get("/rcm/{rcm_name}/validation-results")
+async def fetch_validation_results(
+    rcm_name: str,
+    audit_id: str = Query(...),
+    user_email: str = Query("rajan@company.com")
+):
+    """Return the last saved validation run for an RCM, or an empty payload if
+    it has never been validated. Lets the validator render prior results
+    instantly without re-spending AI tokens."""
+    saved = get_validation_results(audit_id, rcm_name)
+    if not saved:
+        return {"summary": None, "results": [], "validated_at": None,
+                "ai_configured": ai_is_configured()}
+    return {
+        "summary": saved.get("summary"),
+        "results": saved.get("results", []),
+        "validated_at": saved.get("validated_at"),
+        "ai_configured": ai_is_configured(),
+    }
+
+
 @app.post("/upload-rcm-evidence")
 async def upload_rcm_evidence(
     file: UploadFile = File(...),
@@ -1415,6 +1598,7 @@ async def upload_rcm_evidence(
     logger.info(f"RCM Cell Upload: {sharepoint_filename} inside {rcm_id} on row {row_number}")
     
     temp_file_path = os.path.join(TEMP_UPLOAD_DIR, file_name)
+    auto_val = None  # populated by the on-upload auto-validation below
     try:
         # 1. Save file locally temporarily
         with open(temp_file_path, "wb") as f:
@@ -1484,15 +1668,45 @@ async def upload_rcm_evidence(
             links_str = ", ".join(m["shareable_link"] for m in row_mappings)
             
             sheet.cell(row=row_number, column=44).value = links_str
+
+            # 5b. Auto-validate THIS row immediately after upload — the core
+            # background-validation flow: run the GPT-5 evidence validator on
+            # just this row and write the two NEW result columns into the same
+            # workbook (BB = AI Validation Status, BC = AI Validation Remarks).
+            # No manual Validate click.
+            auto_val = None
+            try:
+                if ai_is_configured():
+                    from validation.row_validation import (
+                        get_row_test_texts, validate_row_evidence, write_result_to_sheet,
+                    )
+                    row_texts = get_row_test_texts(local_rcm_path)
+                    s_test, t_proc = row_texts.get(row_number, ("", ""))
+                    auto_val = validate_row_evidence(audit_id, rcm_id, row_number, s_test, t_proc)
+                    write_result_to_sheet(sheet, auto_val)
+                    logger.info(f"Auto-validated row {row_number} in {rcm_id}: {auto_val['label']}")
+                else:
+                    logger.info("Skipping auto-validation on upload: AI validator not configured.")
+            except Exception as e_val:
+                logger.error(f"Auto-validation on upload failed for row {row_number}: {e_val}")
+
             wb.save(local_rcm_path)
-            
+
             # Upload updated workbook back to SharePoint
             encoded_rcm_path = urllib.parse.quote(rcm_path)
             rcm_upload_url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/root:/{encoded_rcm_path}:/content"
             with open(local_rcm_path, "rb") as fd:
                 res_rcm = requests.put(rcm_upload_url, headers=headers, data=fd)
             res_rcm.raise_for_status()
-            
+
+            # Persist the auto-validation result so the validator view reflects it.
+            if auto_val:
+                try:
+                    from validation.row_validation import merge_row_results
+                    merge_row_results(audit_id, rcm_id, [auto_val])
+                except Exception as e_merge:
+                    logger.error(f"Failed to persist auto-validation result: {e_merge}")
+
             # 6. Synchronize local spreadsheet cache
             cache_file_path = os.path.join(RCM_CACHE_DIR, f"{user_email}_{audit_id}_{rcm_id}.xlsx")
             shutil.copyfile(local_rcm_path, cache_file_path)
@@ -1552,9 +1766,17 @@ async def upload_rcm_evidence(
             "status": "Success",
             "evidence_url": shareable_link,
             "evidence_file_name": file_name,
-            "sharepoint_file_id": uploaded_item["id"]
+            "sharepoint_file_id": uploaded_item["id"],
+            # Result of the automatic on-upload validation for this row (or null
+            # if the validator was not configured / could not read the evidence).
+            "validation": ({
+                "status": auto_val["status"],
+                "label": auto_val["label"],
+                "score": auto_val.get("score"),
+                "remarks": auto_val.get("remarks", ""),
+            } if auto_val else None),
         }
-        
+
     except Exception as e:
         logger.error(f"SharePoint Excel upload failed. Safe cleanup & Fallback. Reason: {str(e)}")
         # Safe cleanup (do not delete temp_file_path so it can be served statically!)

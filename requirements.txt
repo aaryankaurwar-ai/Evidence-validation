@@ -24,3 +24,4 @@ python-dotenv
 openpyxl
 pandas
 office365-rest-python-client
+openai>=1.40

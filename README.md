@@ -230,6 +230,17 @@ complieaze-evidence-manager/
 
 ---
 
+# Evidence Change Detection (Backend)
+
+Backend-only feature that detects when an evidence document already uploaded to
+SharePoint is later changed, and queues that row for re-validation. Polls
+Microsoft Graph `cTag` metadata, writes `pending` jobs to a re-validation queue
+in `metadata.json`, and hands the changed-file info to the row-validation
+process. See [validation/CHANGE_DETECTION.md](validation/CHANGE_DETECTION.md) for
+the full design, hand-off contract, run commands, and FAQ.
+
+---
+
 # Upcoming Features
 
 * LLM Evidence Validation

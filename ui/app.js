@@ -19,7 +19,7 @@ styleBlock.textContent = `
   
   /* Spreadsheet Grid Styling */
   .rcm-table-container {
-    max-height: 520px;
+    max-height: calc(100vh - 250px);
     overflow-y: auto;
     overflow-x: auto;
     border: 1px solid var(--border-color);
@@ -28,12 +28,14 @@ styleBlock.textContent = `
     box-shadow: var(--shadow-sm);
     margin-bottom: 20px;
     position: relative;
+    /* Zoom the whole grid out for a less-crowded, Excel-like view. */
+    zoom: 0.8;
   }
   .rcm-table-container table {
     width: max-content;
     min-width: 100%;
     border-collapse: collapse;
-    font-size: 0.86rem;
+    font-size: 0.78rem;
   }
   .rcm-table-container th {
     position: sticky;
@@ -44,30 +46,30 @@ styleBlock.textContent = `
     color: var(--text-muted);
     font-weight: 700;
     text-transform: uppercase;
-    font-size: 0.76rem;
-    letter-spacing: 0.03em;
-    padding: 14px 18px;
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+    padding: 7px 10px;
     text-align: left;
     white-space: nowrap;
   }
   .rcm-table-container td {
-    padding: 14px 18px;
+    padding: 7px 10px;
     border-bottom: 1px solid var(--border-light);
     color: var(--text-main);
     vertical-align: top;
-    line-height: 1.5;
+    line-height: 1.4;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 280px;
+    max-width: 260px;
   }
   .rcm-table-container tr:hover {
     background-color: #f8fafc;
   }
   .rcm-table-container th.wide-column,
   .rcm-table-container td.wide-column {
-    min-width: 380px;
-    max-width: 500px;
+    min-width: 300px;
+    max-width: 430px;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -105,16 +107,48 @@ styleBlock.textContent = `
   tr:hover td.evidence-cell {
     background: #f8fafc !important;
   }
+  /* AI validation result columns — frozen on the right next to Evidence.
+     Their right offsets are set inline at render time so they collapse
+     correctly when the columns are not yet present. */
+  .ai-status-cell {
+    width: 150px;
+    min-width: 150px;
+    white-space: normal;
+    position: sticky;
+    z-index: 6;
+    border-left: 1px solid var(--border-light);
+  }
+  .ai-remarks-cell {
+    width: 260px;
+    min-width: 260px;
+    white-space: normal;
+    position: sticky;
+    z-index: 6;
+    border-left: 1px solid var(--border-light);
+  }
+  th.ai-status-cell,
+  th.ai-remarks-cell {
+    background: #f8fafc !important;
+    z-index: 12 !important;
+  }
+  td.ai-status-cell,
+  td.ai-remarks-cell {
+    background: #ffffff !important;
+  }
+  tr:hover td.ai-status-cell,
+  tr:hover td.ai-remarks-cell {
+    background: #f8fafc !important;
+  }
   .evidence-tip-banner {
     background-color: #e6f7f4;
     border: 1px solid var(--primary-border);
     border-radius: var(--radius-md);
     color: var(--primary-color);
-    padding: 16px 24px;
-    font-size: 0.82rem;
+    padding: 6px 14px;
+    font-size: 0.7rem;
     font-weight: 500;
-    margin-top: 20px;
-    line-height: 1.5;
+    margin-top: 10px;
+    line-height: 1.35;
   }
   .in-cell-btn {
     padding: 6px 12px;
@@ -398,6 +432,11 @@ const state = {
   rcms: [],
   sheetRows: [],
   sheetHeaders: [],
+  validationResults: {},     // row_number -> validation result object
+  validationSummary: null,   // aggregate counts from last run
+  validatedAt: null,         // ISO timestamp of last run
+  aiConfigured: true,        // whether backend AI provider is configured
+  validationRunning: false,  // spinner state while a run is in flight
   activityLogs: [],
   officers: [],
   adminMetrics: {},
@@ -590,6 +629,15 @@ async function navigateTo(view, params = {}) {
       renderAdminDashboard(container);
     }
     else if (view === 'validator') {
+      showSkeleton('table');
+      // Load the RCM rows and any previously saved validation results together.
+      const [sheetRes, valRes] = await Promise.all([
+        axios.get(`/rcm/${state.selectedControlId}/sheet?audit_id=${state.selectedAuditId}&user_email=${state.currentUserEmail}`),
+        axios.get(`/rcm/${state.selectedControlId}/validation-results?audit_id=${state.selectedAuditId}&user_email=${state.currentUserEmail}`)
+      ]);
+      state.sheetRows = sheetRes.data.rows;
+      state.sheetHeaders = sheetRes.data.headers || [];
+      applyValidationPayload(valRes.data);
       renderValidatorDashboard(container);
     }
   } catch (error) {
@@ -607,7 +655,11 @@ async function navigateTo(view, params = {}) {
       renderExcelTableViewer(container);
     }
     else if (view === 'admin') renderAdminDashboard(container);
-    else if (view === 'validator') renderValidatorDashboard(container);
+    else if (view === 'validator') {
+      // Keep whatever sheetRows we already have; render with no AI results.
+      applyValidationPayload({ summary: null, results: [], validated_at: null, ai_configured: state.aiConfigured });
+      renderValidatorDashboard(container);
+    }
   }
 }
 
@@ -806,12 +858,12 @@ function renderRcmList(container) {
     if (rcm.status === 'Not Started') badgeClass = 'badge-not-started';
     if (rcm.status === 'Submitted') badgeClass = 'badge-submitted';
 
-    const isSubmitted = rcm.status === 'Submitted';
+    // Validation now runs automatically on upload, so the manual "Validate"
+    // trigger is replaced with a "View Results" link to the validator view.
     const validateBtnHtml = `
-      <button class="in-cell-btn btn-cell-secondary btn-validate-rcm" 
-              data-id="${rcm.rcm_id}" 
-              ${isSubmitted ? '' : 'disabled style="opacity: 0.5; cursor: not-allowed;"'}>
-        Validate
+      <button class="in-cell-btn btn-cell-secondary btn-validate-rcm"
+              data-id="${rcm.rcm_id}">
+        View Results
       </button>
     `;
 
@@ -920,22 +972,51 @@ function renderExcelTableViewer(container) {
            lowercase.includes('remark');
   };
 
+  // Only these three columns are editable (AO/AP/AQ). The header text can carry
+  // newlines (e.g. "Test Procedure\nCategory"), so normalise whitespace first.
+  const EDITABLE_COLUMNS = new Set([
+    'test procedure category',
+    'test procedure',
+    'suggestive test performed',
+  ]);
+  const isEditableColumn = (headerName) =>
+    EDITABLE_COLUMNS.has(String(headerName).replace(/\s+/g, ' ').trim().toLowerCase());
+
+  const normHeader = (h) => String(h).replace(/\s+/g, ' ').trim().toLowerCase();
+
   const headers = state.sheetHeaders.length > 0 ? state.sheetHeaders : ["Row", "Test Procedure", "Suggestive Test Performed", "Evidence"];
+
+  // Freeze the AI result columns on the right, stacked next to Evidence.
+  // Order (left → right): Evidence | AI Status | AI Remarks. Offsets collapse
+  // when a column is absent so Evidence still pins to the true right edge.
+  const AI_REMARKS_W = 260, AI_STATUS_W = 150;
+  const hasAiStatus = headers.some(h => normHeader(h) === 'ai validation status');
+  const hasAiRemarks = headers.some(h => normHeader(h) === 'ai validation remarks');
+  const remarksRight = 0;
+  const statusRight = hasAiRemarks ? AI_REMARKS_W : 0;
+  const evidenceRight = statusRight + (hasAiStatus ? AI_STATUS_W : 0);
 
   let headerColsHtml = '';
   headers.forEach(header => {
     let extraClass = '';
     let extraStyle = '';
     
+    const nh = normHeader(header);
     if (header === 'Row') {
       extraStyle = 'width: 60px; min-width: 60px; text-align:center; position: sticky; left: 0; z-index: 12; background: #f8fafc; border-right: 1px solid var(--border-color);';
     } else if (header === 'Evidence') {
       extraClass = 'evidence-cell';
-      extraStyle = 'width: 280px; min-width: 280px;';
+      extraStyle = `width: 280px; min-width: 280px; right: ${evidenceRight}px;`;
+    } else if (nh === 'ai validation status') {
+      extraClass = 'ai-status-cell';
+      extraStyle = `right: ${statusRight}px;`;
+    } else if (nh === 'ai validation remarks') {
+      extraClass = 'ai-remarks-cell';
+      extraStyle = `right: ${remarksRight}px;`;
     } else if (isWideColumn(header)) {
       extraClass = 'wide-column';
     }
-    
+
     headerColsHtml += `<th class="${extraClass}" style="${extraStyle}">${header.replace(/\n/g, ' ')}</th>`;
   });
 
@@ -1002,11 +1083,18 @@ function renderExcelTableViewer(container) {
           }
         }
         
-        rowCellsHtml += `<td class="evidence-cell">${evidenceCellHtml}</td>`;
+        rowCellsHtml += `<td class="evidence-cell" style="right: ${evidenceRight}px;">${evidenceCellHtml}</td>`;
       } else {
         const cellValue = row[header] !== undefined ? row[header] : '';
-        const extraClass = isWideColumn(header) ? 'wide-column' : '';
-        const editButtonHtml = isSubmitted ? '' : `
+        const nhc = normHeader(header);
+        let cellClass = isWideColumn(header) ? 'wide-column' : '';
+        let cellStyle = '';
+        if (nhc === 'ai validation status') {
+          cellClass = 'ai-status-cell'; cellStyle = `right: ${statusRight}px;`;
+        } else if (nhc === 'ai validation remarks') {
+          cellClass = 'ai-remarks-cell'; cellStyle = `right: ${remarksRight}px;`;
+        }
+        const editButtonHtml = (isSubmitted || !isEditableColumn(header)) ? '' : `
           <button class="in-cell-btn btn-cell-secondary inline-edit-cell-btn" data-row="${rowNum}" data-column="${header}" style="margin-top: 4px; padding: 1px 4px; font-size: 0.62rem; display: inline-flex; align-items: center; gap: 2px; border-radius: 3px;">✏️ Edit</button>
         `;
         const cellContentHtml = `
@@ -1015,7 +1103,7 @@ function renderExcelTableViewer(container) {
             ${editButtonHtml}
           </div>
         `;
-        rowCellsHtml += `<td class="${extraClass}">${cellContentHtml}</td>`;
+        rowCellsHtml += `<td class="${cellClass}" style="${cellStyle}">${cellContentHtml}</td>`;
       }
     });
 
@@ -1107,11 +1195,8 @@ function renderExcelTableViewer(container) {
   // Add the Tip Banner matching screenshot
   const tipBanner = document.createElement('div');
   tipBanner.className = 'evidence-tip-banner';
-  tipBanner.style.marginTop = '16px';
-  tipBanner.innerHTML = `
-    Excel Viewer Mode: Scroll vertically through the spreadsheet. 
-    Clicking "[ Upload Evidence ]" against any Test Procedure cell will upload files and write their shareable link directly back inside column AR in SharePoint!
-  `;
+  tipBanner.style.marginTop = '10px';
+  tipBanner.innerHTML = `Tip: Upload evidence against any row — it validates automatically and writes the result columns.`;
   container.appendChild(tipBanner);
 
   // Add the Submit RCM Actions Bar
@@ -1154,6 +1239,56 @@ function renderExcelTableViewer(container) {
   }
 }
 
+// Escape user/AI-supplied text before injecting it into innerHTML.
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Normalize a /validate or /validation-results payload into state.
+function applyValidationPayload(data) {
+  state.validationSummary = (data && data.summary) || null;
+  state.validatedAt = (data && data.validated_at) || null;
+  state.aiConfigured = !data || data.ai_configured !== false;
+  const map = {};
+  ((data && data.results) || []).forEach(r => { map[r.row_number] = r; });
+  state.validationResults = map;
+}
+
+// Trigger a real AI validation run for the active RCM.
+async function runValidation() {
+  if (state.validationRunning) return;
+  if (!state.aiConfigured) {
+    showToast('AI validation is not configured on the backend (.env).');
+    return;
+  }
+  state.validationRunning = true;
+  renderValidatorDashboard(document.getElementById('view-container'));
+  try {
+    const res = await axios.post(
+      `/rcm/${state.selectedControlId}/validate?audit_id=${state.selectedAuditId}&user_email=${state.currentUserEmail}`
+    );
+    applyValidationPayload({
+      summary: res.data.summary,
+      results: res.data.results,
+      validated_at: new Date().toISOString(),
+      ai_configured: true
+    });
+    showToast('Evidence validation complete.');
+  } catch (err) {
+    const detail = (err && err.response && err.response.data && err.response.data.detail)
+      || 'Validation failed. Check the backend logs.';
+    showToast(detail);
+  } finally {
+    state.validationRunning = false;
+    renderValidatorDashboard(document.getElementById('view-container'));
+  }
+}
+
 // VIEW: Audit Evidence Validator Panel (Figma Design)
 function renderValidatorDashboard(container) {
   container.innerHTML = '';
@@ -1186,18 +1321,19 @@ function renderValidatorDashboard(container) {
 
   const body = document.createElement('div');
   body.className = 'validator-control-center';
-  
-  // Calculate summary metrics dynamically
-  let validCount = 0;
-  let notValidCount = 0;
-  let partiallyValidCount = 0;
-  let totalCount = 0;
+
+  // Real metrics come from the last validation run (state.validationSummary);
+  // coverage metrics (uploaded files) are computed from the loaded rows.
+  const summary = state.validationSummary;
+  const validCount = summary ? summary.valid : 0;
+  const notValidCount = summary ? summary.not_valid : 0;
+  const partiallyValidCount = summary ? summary.partially_valid : 0;
+  const totalCount = summary ? summary.total_evaluated : 0;
   let totalUploadedFiles = 0;
   let rowsWithEvidence = 0;
   const totalRows = state.sheetRows.length;
 
   state.sheetRows.forEach(row => {
-    const rowNum = row.excel_row;
     let files = row.evidence_files || [];
     if (files.length === 0 && row.evidence_url) {
       files = [{
@@ -1206,15 +1342,9 @@ function renderValidatorDashboard(container) {
         id: row.sharepoint_file_id || ''
       }];
     }
-    
     if (files.length > 0) {
-      totalCount++;
       totalUploadedFiles += files.length;
       rowsWithEvidence++;
-      const index = rowNum % 3;
-      if (index === 0) validCount++;
-      else if (index === 1) notValidCount++;
-      else partiallyValidCount++;
     }
   });
 
@@ -1268,20 +1398,14 @@ function renderValidatorDashboard(container) {
       }];
     }
 
-    let valStatus = '';
+    // Real validation result for this row (if a run has been performed).
+    const result = state.validationResults[rowNum] || null;
+    const valStatus = result ? result.label : '';
     let remarks = '';
-    if (files.length > 0) {
-      const index = rowNum % 3;
-      if (index === 0) {
-        valStatus = 'Valid';
-        remarks = 'Evidence contains all validated approvals, matching reimbursement threshold exactly.';
-      } else if (index === 1) {
-        valStatus = 'Not Valid';
-        remarks = 'Critical signature validation missing in uploaded receipts folder.';
-      } else {
-        valStatus = 'Partially Valid';
-        remarks = 'Documentation matched, but period window falls slightly outside range.';
-      }
+    if (result) {
+      remarks = result.remarks || '';
+    } else if (files.length > 0) {
+      remarks = 'Not yet validated';
     }
 
     validatorHeaders.forEach(header => {
@@ -1315,16 +1439,27 @@ function renderValidatorDashboard(container) {
         rowCellsHtml += `<td class="evidence-cell">${evidenceCellHtml}</td>`;
       } else if (header === 'Validation Status') {
         let badgeHtml = '—';
-        if (valStatus === 'Valid') {
-          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#dcfce7; color:#15803d; border:1px solid #bbf7d0; padding:4px 8px; border-radius:12px;">Valid</span>`;
-        } else if (valStatus === 'Not Valid') {
-          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:4px 8px; border-radius:12px;">Not Valid</span>`;
-        } else if (valStatus === 'Partially Valid') {
-          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; background-color:#fef9c3; color:#a16207; border:1px solid #fef08a; padding:4px 8px; border-radius:12px;">Partially Valid</span>`;
+        const badgeStyles = {
+          'Valid': 'background-color:#dcfce7; color:#15803d; border:1px solid #bbf7d0;',
+          'Not Valid': 'background-color:#fee2e2; color:#b91c1c; border:1px solid #fecaca;',
+          'Partially Valid': 'background-color:#fef9c3; color:#a16207; border:1px solid #fef08a;',
+          'Skipped': 'background-color:#f1f5f9; color:#64748b; border:1px solid #e2e8f0;',
+          'Error': 'background-color:#fef2f2; color:#991b1b; border:1px solid #fecaca;'
+        };
+        if (badgeStyles[valStatus]) {
+          const scoreHtml = (result && typeof result.score === 'number')
+            ? `<div style="font-size:0.65rem; color:var(--text-muted); margin-top:4px;">score ${result.score.toFixed(2)}</div>`
+            : '';
+          badgeHtml = `<span style="display:inline-block; font-size:0.7rem; font-weight:700; ${badgeStyles[valStatus]} padding:4px 8px; border-radius:12px;">${valStatus}</span>${scoreHtml}`;
         }
         rowCellsHtml += `<td style="position: sticky; right: 280px; z-index: 10; background: #ffffff; border-left: 2px solid var(--border-color); text-align: center;">${badgeHtml}</td>`;
       } else if (header === 'Remarks') {
-        rowCellsHtml += `<td style="position: sticky; right: 0; z-index: 10; background: #ffffff; border-left: 1px solid var(--border-color); font-size: 0.72rem; color: var(--text-muted); line-height: 1.3;" title="${remarks}">${remarks || '—'}</td>`;
+        const safeRemarks = escapeHtml(remarks);
+        const hasDetail = result && result.detail;
+        const toggleHtml = hasDetail
+          ? `<a href="#" class="val-detail-toggle" data-row="${rowNum}" style="display:inline-block; margin-top:6px; font-size:0.68rem; font-weight:600; color:var(--primary-color);">Show AI details ▸</a>`
+          : '';
+        rowCellsHtml += `<td style="position: sticky; right: 0; z-index: 10; background: #ffffff; border-left: 1px solid var(--border-color); font-size: 0.72rem; color: var(--text-muted); line-height: 1.3;" title="${safeRemarks}">${safeRemarks || '—'}${toggleHtml}</td>`;
       } else {
         const cellValue = row[header] !== undefined ? row[header] : '';
         const extraClass = isWideColumn(header) ? 'wide-column' : '';
@@ -1337,13 +1472,54 @@ function renderValidatorDashboard(container) {
         ${rowCellsHtml}
       </tr>
     `;
+
+    // Hidden detail row with the full AI breakdown, toggled from "Show AI details".
+    if (result && result.detail) {
+      const d = result.detail;
+      const findings = (d.key_findings || []).map(f => `<li>${escapeHtml(f)}</li>`).join('');
+      rowsHtml += `
+        <tr class="val-detail-row" data-row="${rowNum}" style="display:none;">
+          <td colspan="${validatorHeaders.length}" style="background:#f8fafc; padding:16px 20px; border-bottom:2px solid var(--border-color);">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:0.75rem; color:var(--text-main);">
+              <div style="grid-column:1 / -1;">
+                <strong style="color:var(--text-main);">Key Findings</strong>
+                <ul style="margin:6px 0 0 18px; color:var(--text-muted);">${findings || '<li>—</li>'}</ul>
+              </div>
+              <div><strong style="color:#15803d;">Matched Elements</strong><p style="margin:4px 0 0; color:var(--text-muted);">${escapeHtml(d.matched_elements) || '—'}</p></div>
+              <div><strong style="color:#b91c1c;">Missing Elements</strong><p style="margin:4px 0 0; color:var(--text-muted);">${escapeHtml(d.missing_elements) || '—'}</p></div>
+              <div style="grid-column:1 / -1;"><strong style="color:#a16207;">Extra Elements</strong><p style="margin:4px 0 0; color:var(--text-muted);">${escapeHtml(d.extra_elements) || '—'}</p></div>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
   });
 
+  // Run-validation control state.
+  const lastRunHtml = state.validatedAt
+    ? `<span style="font-size:0.78rem; color:var(--text-muted);">Last validated: ${new Date(state.validatedAt).toLocaleString()}</span>`
+    : `<span style="font-size:0.78rem; color:var(--text-muted);">Not yet validated</span>`;
+  const aiWarnHtml = !state.aiConfigured
+    ? `<span style="font-size:0.78rem; color:#b45309; font-weight:600;">⚠ AI provider not configured in backend .env</span>`
+    : '';
+  const runBtnLabel = state.validationRunning
+    ? `<span class="val-spinner" style="display:inline-block; width:14px; height:14px; border:2px solid #ffffff; border-top-color:transparent; border-radius:50%; animation:val-spin 0.7s linear infinite; vertical-align:middle; margin-right:8px;"></span>Validating…`
+    : (state.validatedAt ? 'Re-run Validation' : 'Run Validation');
+  const runBtnDisabled = (state.validationRunning || !state.aiConfigured) ? 'disabled' : '';
+  const runBtnStyle = `padding:10px 20px; font-size:0.85rem; font-weight:700; color:#fff; background:var(--primary-color); border:none; border-radius:var(--radius-md); cursor:${runBtnDisabled ? 'not-allowed' : 'pointer'}; opacity:${runBtnDisabled ? '0.6' : '1'};`;
+
   body.innerHTML = `
+    <style>@keyframes val-spin { to { transform: rotate(360deg); } }</style>
     <!-- Admin Hero Panel -->
-    <div class="val-hero-card" style="margin-bottom: 24px;">
-      <h3 class="val-hero-title">Compliance Evidence Validator</h3>
-      <p class="val-hero-subtitle">Assessing and auditing sheet row compliance attachments in real-time. Reviewing submitted evidence links directly mapping into SharePoint.</p>
+    <div class="val-hero-card" style="margin-bottom: 24px; display:flex; justify-content:space-between; align-items:center; gap:24px;">
+      <div>
+        <h3 class="val-hero-title">Compliance Evidence Validator</h3>
+        <p class="val-hero-subtitle">AI-powered validation comparing each row's "Suggestive Test Performed" against the actual content of its SharePoint evidence files.</p>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0;">
+        <button id="btn-run-validation" style="${runBtnStyle}" ${runBtnDisabled}>${runBtnLabel}</button>
+        ${aiWarnHtml || lastRunHtml}
+      </div>
     </div>
 
     <!-- Dynamic Metrics Aggregations Summary Deck -->
@@ -1399,6 +1575,25 @@ function renderValidatorDashboard(container) {
     </div>
   `;
   container.appendChild(body);
+
+  // Bind the Run/Re-run Validation button.
+  const runBtn = body.querySelector('#btn-run-validation');
+  if (runBtn) {
+    runBtn.addEventListener('click', () => runValidation());
+  }
+
+  // Bind "Show AI details" toggles to expand/collapse the per-row detail rows.
+  body.querySelectorAll('.val-detail-toggle').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const rowNum = link.getAttribute('data-row');
+      const detailRow = body.querySelector(`.val-detail-row[data-row="${rowNum}"]`);
+      if (!detailRow) return;
+      const isHidden = detailRow.style.display === 'none';
+      detailRow.style.display = isHidden ? 'table-row' : 'none';
+      link.innerHTML = isHidden ? 'Hide AI details ▾' : 'Show AI details ▸';
+    });
+  });
 }
 
 // VIEW 4: Admin Dashboard Panel (Prompt 6)

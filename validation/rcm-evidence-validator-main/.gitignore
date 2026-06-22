@@ -1,0 +1,25 @@
+# ---- Secrets: NEVER commit ----
+.env
+*.env
+!.env.example
+
+# ---- Generated reports / logs ----
+*.csv
+*.log
+
+# ---- Source data files (audit data) ----
+*.xlsx
+*.xls
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ---- OS / editor ----
+.DS_Store
+.idea/
+.vscode/

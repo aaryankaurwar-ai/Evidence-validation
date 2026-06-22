@@ -29,6 +29,12 @@
       "name": "Pawan",
       "email": "pawan@company.com",
       "role": "Auditor"
+    },
+    {
+      "id": "nayan",
+      "name": "Nayan",
+      "email": "nayan@company.com",
+      "role": "Admin"
     }
   ],
   "audit_metadata": {
@@ -171,6 +177,11 @@
       "description": "Evaluation generated from Complieaze portal.",
       "assigned_officer": "pawan@company.com",
       "theme": "card-plain"
+    },
+    "Test-Audit-22nd-June": {
+      "description": "Evaluation generated from Complieaze portal.",
+      "assigned_officer": "nayan@company.com",
+      "theme": "card-plain"
     }
   },
   "control_statuses": {
@@ -212,7 +223,7 @@
     "TEST-Shlok/RCM-Legal-Compliance-2025": "In Progress",
     "TEST-Shlok/RCM-SEBI-Internal-Audit": "Submitted",
     "TEST-Shlok/RCM-Insider-Trading-Prevention": "Not Started",
-    "test-pawan/RCM-KYC-Verification-Process": "In Progress",
+    "test-pawan/RCM-KYC-Verification-Process": "Submitted",
     "TEST-Shlok-2/RCM-Access-Controls-Q2": "Submitted",
     "TEST-Ketki/RCM-Legal-Compliance-2025": "Submitted",
     "TEST-Ketki/RCM-Insider-Trading-Prevention": "Submitted",
@@ -221,9 +232,150 @@
     "test-pawan/RCM-RBI-ITGC-Controls": "In Progress",
     "Test-1/RCM-Access-Controls-Q2": "Submitted",
     "Test-1/RCM-Insider-Trading-Prevention": "Not Started",
-    "Test-New/RCM-Vendor-Contracts-Review": "Submitted"
+    "Test-New/RCM-Vendor-Contracts-Review": "Submitted",
+    "Test-New/RCM-RBI-ITGC-Controls": "Submitted",
+    "Test-New/RCM-Change-Management-Q2": "In Progress",
+    "Test-Audit-22nd-June/RCM-Access-Controls-Q2": "In Progress"
   },
   "activity_logs": [
+    {
+      "timestamp": "2026-06-22T10:21:13.946576",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-8-1 - Evidence_File_Manager_Wireframes (2) (1).pdf' for row 8 in RCM 'RCM-Access-Controls-Q2'",
+      "user_email": "nayan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T09:01:02.323017",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-7-1 - Evidence_File_Manager_Wireframes (2) (1).pdf' for row 7 in RCM 'RCM-Access-Controls-Q2'",
+      "user_email": "nayan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:30:23.889424",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-6-1 - Evidence_File_Manager_Wireframes (2) (1).pdf' for row 6 in RCM 'RCM-Access-Controls-Q2'",
+      "user_email": "nayan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:29:12.969290",
+      "action": "CREATE_CONTROL",
+      "details": "Created RCM Folder 'RCM-Access-Controls-Q2' under Audit 'Test-Audit-22nd-June'",
+      "user_email": "nayan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:28:49.363063",
+      "action": "CREATE_AUDIT",
+      "details": "Created Audit Folder 'Test-Audit-22nd-June' in SharePoint for nayan@company.com",
+      "user_email": "nayan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:27:51.969871",
+      "action": "ADD_OFFICER",
+      "details": "Registered officer 'Nayan' (nayan@company.com) with role 'Admin' and provisioned SharePoint root folder",
+      "user_email": "nayan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:26:32.444156",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-7-3 - front voterid.pdf' for row 7 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:26:06.820006",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-7-2 - FOC UNIT 3 & 4.pdf' for row 7 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:25:42.500832",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-7-1 - Evidence_File_Manager_Wireframes (2) (1).pdf' for row 7 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:24:55.515292",
+      "action": "DELETE_ROW_EVIDENCE",
+      "details": "Deleted evidence and cleared Cell AR for row 8 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:24:41.712796",
+      "action": "DELETE_ROW_EVIDENCE",
+      "details": "Deleted evidence and cleared Cell AR for row 7 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T06:24:26.568753",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-6-1 - Induction PPT (1).pdf' for row 6 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-22T05:58:01.181653",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-8-1 - Evidence_File_Manager_Wireframes (2) (1).pdf' for row 8 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-21T20:39:26.892438",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-6-1 - Evidence_File_Manager_Wireframes (2) (1).pdf' for row 6 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-21T20:38:04.373801",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-7-1 - FOC UNIT 3 & 4.pdf' for row 7 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-21T20:19:14.809124",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-6-1 - ENDSEM.pdf' for row 6 in RCM 'RCM-Change-Management-Q2'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-21T19:14:32.150280",
+      "action": "VALIDATE_RCM",
+      "details": "Ran AI evidence validation on RCM-RBI-ITGC-Controls (0 valid, 0 partial, 0 not valid)",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-21T19:14:27.958462",
+      "action": "VALIDATE_RCM",
+      "details": "Ran AI evidence validation on RCM-RBI-ITGC-Controls (0 valid, 0 partial, 0 not valid)",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-21T19:14:21.323959",
+      "action": "SUBMIT_RCM",
+      "details": "Submitted RCM workbook 'RCM-RBI-ITGC-Controls' for compliance verification",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-21T19:14:17.396667",
+      "action": "UPLOAD_ROW_EVIDENCE",
+      "details": "Uploaded evidence 'row-6-1 - front voterid.pdf' for row 6 in RCM 'RCM-RBI-ITGC-Controls'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-21T19:11:48.935637",
+      "action": "CREATE_CONTROL",
+      "details": "Created RCM Folder 'RCM-RBI-ITGC-Controls' under Audit 'Test-New'",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-03T10:04:12.304812",
+      "action": "VALIDATE_RCM",
+      "details": "Ran AI evidence validation on RCM-KYC-Verification-Process (0 valid, 0 partial, 0 not valid)",
+      "user_email": "pawan@company.com"
+    },
+    {
+      "timestamp": "2026-06-03T10:02:05.546136",
+      "action": "SUBMIT_RCM",
+      "details": "Submitted RCM workbook 'RCM-KYC-Verification-Process' for compliance verification",
+      "user_email": "pawan@company.com"
+    },
     {
       "timestamp": "2026-06-03T05:24:05.241598",
       "action": "SUBMIT_RCM",
@@ -1578,7 +1730,10 @@
       "sharepoint_file_id": "01P6MVUDM66XCICWM7JFFLNNH462IYH3DK",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCe9cSBWZ9JSra0_PaRg-xqAdNMWH-3Y8_5AeTyqSQjypQ",
       "uploaded_by": "aaryan@company.com",
-      "timestamp": "2026-05-26T14:57:24.961356"
+      "timestamp": "2026-05-26T14:57:24.961356",
+      "cTag": "\"c:{81C4F59E-9F59-4A49-B6B4-FCF69183EC6A},2\"",
+      "last_modified": "2026-05-26T20:16:29Z",
+      "last_checked": "2026-06-17T11:24:39.841239"
     },
     {
       "audit_id": "New-test-audit",
@@ -1589,7 +1744,10 @@
       "sharepoint_file_id": "01P6MVUDJ3SRQ7ZE6BHFDYFXUZ5OYDPRV5",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQA7lGH8k8E5R4LemeuwN8a9AUC_3OXWGW2VHAnJcBwyj28",
       "uploaded_by": "aaryan@company.com",
-      "timestamp": "2026-05-26T15:29:52.728754"
+      "timestamp": "2026-05-26T15:29:52.728754",
+      "cTag": "\"c:{FC61943B-C193-4739-82DE-99EBB037C6BD},2\"",
+      "last_modified": "2026-05-26T19:23:38Z",
+      "last_checked": "2026-06-17T11:24:36.599429"
     },
     {
       "audit_id": "New-test-audit",
@@ -1600,7 +1758,10 @@
       "sharepoint_file_id": "01P6MVUDJ3SRQ7ZE6BHFDYFXUZ5OYDPRV5",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQA7lGH8k8E5R4LemeuwN8a9AUC_3OXWGW2VHAnJcBwyj28",
       "uploaded_by": "aaryan@company.com",
-      "timestamp": "2026-05-26T19:23:42.253387"
+      "timestamp": "2026-05-26T19:23:42.253387",
+      "cTag": "\"c:{FC61943B-C193-4739-82DE-99EBB037C6BD},2\"",
+      "last_modified": "2026-05-26T19:23:38Z",
+      "last_checked": "2026-06-17T11:24:36.599445"
     },
     {
       "audit_id": "New-test-audit",
@@ -1611,7 +1772,10 @@
       "sharepoint_file_id": "01P6MVUDOSX6MTEBKFERGY7OWG46MLUTOY",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDSv5kyBUUkTY-6xueYuk3YAWYq_jsLUe6f2Yk8c0IXCLg",
       "uploaded_by": "aaryan@company.com",
-      "timestamp": "2026-05-26T19:24:45.162210"
+      "timestamp": "2026-05-26T19:24:45.162210",
+      "cTag": "\"c:{3299BFD2-4505-4D24-8FBA-C6E798BA4DD8},1\"",
+      "last_modified": "2026-05-26T19:24:41Z",
+      "last_checked": "2026-06-17T11:24:38.139674"
     },
     {
       "audit_id": "New-test-audit",
@@ -1622,7 +1786,10 @@
       "sharepoint_file_id": "01P6MVUDM66XCICWM7JFFLNNH462IYH3DK",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCe9cSBWZ9JSra0_PaRg-xqAdNMWH-3Y8_5AeTyqSQjypQ",
       "uploaded_by": "aaryan@company.com",
-      "timestamp": "2026-05-26T20:16:32.124250"
+      "timestamp": "2026-05-26T20:16:32.124250",
+      "cTag": "\"c:{81C4F59E-9F59-4A49-B6B4-FCF69183EC6A},2\"",
+      "last_modified": "2026-05-26T20:16:29Z",
+      "last_checked": "2026-06-17T11:24:39.841252"
     },
     {
       "audit_id": "New-test-audit",
@@ -1655,7 +1822,10 @@
       "sharepoint_file_id": "01P6MVUDLKO4US7F27ORE2OLVJVXPKRKY5",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQBqdykvl190Sacuqa3eqKsdAaZfs9YcaEVRLK05gBuvexY",
       "uploaded_by": "rajan@company.com",
-      "timestamp": "2026-05-27T06:19:17.416855"
+      "timestamp": "2026-05-27T06:19:17.416855",
+      "cTag": "\"c:{2F29776A-5F97-4974-A72E-A9ADDEA8AB1D},1\"",
+      "last_modified": "2026-05-27T06:19:14Z",
+      "last_checked": "2026-06-17T11:24:45.116886"
     },
     {
       "audit_id": "New-test-audit",
@@ -1677,7 +1847,10 @@
       "sharepoint_file_id": "01P6MVUDJTEZ4YNS5FOZGZO7WVJVW4LVX7",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAzJnmGy6V2TZd-1U1txdb_AcP8yiwEovGXnUl0EUMhfxY",
       "uploaded_by": "aaryan@company.com",
-      "timestamp": "2026-05-27T06:21:56.264527"
+      "timestamp": "2026-05-27T06:21:56.264527",
+      "cTag": "\"c:{86792633-A5CB-4D76-977E-D54D6DC5D6FF},1\"",
+      "last_modified": "2026-05-27T06:21:53Z",
+      "last_checked": "2026-06-17T11:24:48.437869"
     },
     {
       "audit_id": "TEST-1",
@@ -1688,7 +1861,10 @@
       "sharepoint_file_id": "01P6MVUDIZX6QQNYVH5NFYYRQXPS2C3SBS",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAZv6EG4qfrS4xGF3y0LcgyAawB7hxtFv06mZGQSPrdK38",
       "uploaded_by": "rajan@company.com",
-      "timestamp": "2026-05-27T06:28:09.985552"
+      "timestamp": "2026-05-27T06:28:09.985552",
+      "cTag": "\"c:{06A1BF19-A7E2-4BEB-8C46-177CB42DC832},1\"",
+      "last_modified": "2026-05-27T06:28:06Z",
+      "last_checked": "2026-06-17T11:24:51.902538"
     },
     {
       "audit_id": "TEST-1",
@@ -1699,7 +1875,10 @@
       "sharepoint_file_id": "01P6MVUDPEH7WDL672ZBBZAK53QBXK5I2Q",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDkP-w1-_rIQ5Aru4BurqNQAXfGM8vXPGA1FOc6ghmwisI",
       "uploaded_by": "rajan@company.com",
-      "timestamp": "2026-05-27T06:28:15.346064"
+      "timestamp": "2026-05-27T06:28:15.346064",
+      "cTag": "\"c:{35EC3FE4-FAFB-43C8-902B-BB806EAEA350},1\"",
+      "last_modified": "2026-05-27T06:28:12Z",
+      "last_checked": "2026-06-17T11:24:51.907580"
     },
     {
       "audit_id": "TEST-1",
@@ -1754,7 +1933,10 @@
       "sharepoint_file_id": "01P6MVUDI3TDMYLSTZNZFZ44RK62BCF3T4",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAbmNmFynluS55yKvaCIu58AWTbPkZ8kTzfFk3-CyK_jgw",
       "uploaded_by": "aaryan@company.com",
-      "timestamp": "2026-05-27T06:46:53.316237"
+      "timestamp": "2026-05-27T06:46:53.316237",
+      "cTag": "\"c:{85D9981B-79CA-4B6E-9E72-2AF68222EE7C},1\"",
+      "last_modified": "2026-05-27T06:46:50Z",
+      "last_checked": "2026-06-17T11:24:58.599587"
     },
     {
       "audit_id": "TEST-1",
@@ -1930,7 +2112,10 @@
       "sharepoint_file_id": "01P6MVUDOCLCSDOQAQHZG2CEVRBWBUXB5N",
       "shareable_link": "https://dataeaze97.sharepoint.com/:t:/s/test/IQDCWKQ3QBA-TaESsQ2DS4etARtZWt_ZqXAm1oclrqkX_jI",
       "uploaded_by": "rajan@company.com",
-      "timestamp": "2026-05-28T10:32:40.017666"
+      "timestamp": "2026-05-28T10:32:40.017666",
+      "cTag": "\"c:{37A458C2-1040-4D3E-A112-B10D834B87AD},1\"",
+      "last_modified": "2026-05-28T10:32:38Z",
+      "last_checked": "2026-06-17T11:25:22.659991"
     },
     {
       "audit_id": "demo-new",
@@ -1941,7 +2126,10 @@
       "sharepoint_file_id": "01P6MVUDLA7R3I3TTKV5AKRQF2ZFHUVZ7H",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQBg_HaNzmqvQKjAuslPSufnAUCenXlYr3L5wrpPu5TNYac",
       "uploaded_by": "rajan@company.com",
-      "timestamp": "2026-05-28T10:34:33.101564"
+      "timestamp": "2026-05-28T10:34:33.101564",
+      "cTag": "\"c:{8D76FC60-6ACE-40AF-A8C0-BAC94F4AE7E7},1\"",
+      "last_modified": "2026-05-28T10:34:30Z",
+      "last_checked": "2026-06-17T11:25:22.664079"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2018,7 +2206,10 @@
       "sharepoint_file_id": "01P6MVUDJD3M45JO5TWZFZE3M4NXU3DGPW",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAj2znUu7O2S5JtnG3psZn2AbHoW_U_MrMA-ijA91xqnkA",
       "uploaded_by": "rajan@company.com",
-      "timestamp": "2026-05-28T11:28:12.143361"
+      "timestamp": "2026-05-28T11:28:12.143361",
+      "cTag": "\"c:{D439DB23-B3BB-4BB6-926D-9C6DE9B199F6},1\"",
+      "last_modified": "2026-05-28T11:28:10Z",
+      "last_checked": "2026-06-17T11:25:39.613271"
     },
     {
       "audit_id": "demo-new",
@@ -2029,7 +2220,10 @@
       "sharepoint_file_id": "01P6MVUDP6WHKST7REVRAIC2SDNNXBLMBR",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQD-sdUp_iSsQIFqQ2tuFbAxAYozfjrG59FyaAY0wghSKps",
       "uploaded_by": "rajan@company.com",
-      "timestamp": "2026-05-28T11:28:16.311088"
+      "timestamp": "2026-05-28T11:28:16.311088",
+      "cTag": "\"c:{29D5B1FE-24FE-40AC-816A-436B6E15B031},1\"",
+      "last_modified": "2026-05-28T11:28:14Z",
+      "last_checked": "2026-06-17T11:25:39.618017"
     },
     {
       "audit_id": "demo-new",
@@ -2040,7 +2234,10 @@
       "sharepoint_file_id": "01P6MVUDJUQYQDU5ULYFEZR7QRWM6WKY6D",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQA0hiA6dovBSZj-EbM9ZWPDAZB2VldW79DEQOtdZcyUh30",
       "uploaded_by": "rajan@company.com",
-      "timestamp": "2026-05-28T11:28:20.734334"
+      "timestamp": "2026-05-28T11:28:20.734334",
+      "cTag": "\"c:{3A208634-8B76-49C1-98FE-11B33D6563C3},1\"",
+      "last_modified": "2026-05-28T11:28:19Z",
+      "last_checked": "2026-06-17T11:25:39.623069"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2139,7 +2336,10 @@
       "sharepoint_file_id": "01P6MVUDIG33I6YYPVSZDIDV2SU2BCKYWL",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAG3tHsYfWWRoHXUqaCJWLLAXmvlHVLfeFfOLYk4H4C3I0",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:22:07.767404"
+      "timestamp": "2026-05-28T12:22:07.767404",
+      "cTag": "\"c:{ECD1DE06-F561-4696-81D7-52A6822562CB},1\"",
+      "last_modified": "2026-05-28T12:22:05Z",
+      "last_checked": "2026-06-17T11:25:50.143275"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2150,7 +2350,10 @@
       "sharepoint_file_id": "01P6MVUDNELHBDEDIB7FDJW4OPWHS7N2NN",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCkWcIyDQH5Rptxz7Hl9umtAbLsO77hP_EuqU_gk5JnZx8",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:22:12.347710"
+      "timestamp": "2026-05-28T12:22:12.347710",
+      "cTag": "\"c:{32C259A4-010D-46F9-9B71-CFB1E5F6E9AD},1\"",
+      "last_modified": "2026-05-28T12:22:09Z",
+      "last_checked": "2026-06-17T11:25:50.149402"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2161,7 +2364,10 @@
       "sharepoint_file_id": "01P6MVUDNLU5W7XJXOENGZ6NCQGN3XO4IW",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCrp237pu4jTZ80UDN3d3EWAWwYaGJoH6yVSjQo4pfXUhE",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:22:16.750092"
+      "timestamp": "2026-05-28T12:22:16.750092",
+      "cTag": "\"c:{FB6DA7AB-EEA6-4D23-9F34-503377777116},1\"",
+      "last_modified": "2026-05-28T12:22:14Z",
+      "last_checked": "2026-06-17T11:25:50.154753"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2172,7 +2378,10 @@
       "sharepoint_file_id": "01P6MVUDOXFXKX7VEXMFCYYJILCSTNBXHN",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDXLdV_1JdhRYwlCxSm0NztAWv2frtvd0eN6VS6PTUgcRQ",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:33:44.681529"
+      "timestamp": "2026-05-28T12:33:44.681529",
+      "cTag": "\"c:{7FD52DD7-97D4-4561-8C25-0B14A6D0DCED},1\"",
+      "last_modified": "2026-05-28T12:33:42Z",
+      "last_checked": "2026-06-17T11:25:57.297727"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2183,7 +2392,10 @@
       "sharepoint_file_id": "01P6MVUDJQPTYNRP44FZF3LESID6ZFCTHU",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAwfPDYv5wuS7WSSB-yUUz0AXTAfc6cr2_JbogPbtxQbHE",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:34:07.934967"
+      "timestamp": "2026-05-28T12:34:07.934967",
+      "cTag": "\"c:{D8F07C30-9CBF-4B2E-B592-481FB2514CF4},1\"",
+      "last_modified": "2026-05-28T12:34:05Z",
+      "last_checked": "2026-06-17T11:25:57.302714"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2194,7 +2406,10 @@
       "sharepoint_file_id": "01P6MVUDONVL6YY43GTVFY65SIMTI6RVNT",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDNqv2Mc2adS492SGTR6NWzAcilFAGGIFnZI12IaAOSSFA",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:34:17.144871"
+      "timestamp": "2026-05-28T12:34:17.144871",
+      "cTag": "\"c:{8CFDAACD-6673-4B9D-8F76-4864D1E8D5B3},1\"",
+      "last_modified": "2026-05-28T12:34:14Z",
+      "last_checked": "2026-06-17T11:25:57.307880"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2205,7 +2420,10 @@
       "sharepoint_file_id": "01P6MVUDMQL2VBQLFP2JBYTJWDXYOYEIHP",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCQXqoYLK_SQ4mmw74dgiDvAUsW8-QyW73V2zrJN12LFFU",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:36:02.688871"
+      "timestamp": "2026-05-28T12:36:02.688871",
+      "cTag": "\"c:{18AA5E90-AF2C-43D2-89A6-C3BE1D8220EF},1\"",
+      "last_modified": "2026-05-28T12:36:00Z",
+      "last_checked": "2026-06-17T11:25:57.312610"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2216,7 +2434,10 @@
       "sharepoint_file_id": "01P6MVUDMIHCMJXWY54FGYX6IHLROVJXSA",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCIOJib2x3hTYv5B1xdVN5AAVy6bLxY146MMlcNxd3XbFE",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:36:07.252119"
+      "timestamp": "2026-05-28T12:36:07.252119",
+      "cTag": "\"c:{9B983888-1DDB-4DE1-8BF9-075C5D54DE40},1\"",
+      "last_modified": "2026-05-28T12:36:04Z",
+      "last_checked": "2026-06-17T11:25:57.314741"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2227,7 +2448,10 @@
       "sharepoint_file_id": "01P6MVUDIXQ5EPV5UPKJEKQ5YFNN7NQDE4",
       "shareable_link": "https://dataeaze97.sharepoint.com/:x:/s/test/IQAXh0j69o9SSKh3BWt-2AycAbM5jJknJqNJJgQycp0wOdQ",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:52:52.341499"
+      "timestamp": "2026-05-28T12:52:52.341499",
+      "cTag": "\"c:{FA488717-8FF6-4852-A877-056B7ED80C9C},2\"",
+      "last_modified": "2026-05-28T12:36:57Z",
+      "last_checked": "2026-06-17T11:25:58.647390"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2238,7 +2462,10 @@
       "sharepoint_file_id": "01P6MVUDLHXKZAP7ZYUVCYURVBA3H4WU64",
       "shareable_link": "https://dataeaze97.sharepoint.com/:x:/s/test/IQBnurIH_zilRYpGoQbPy1PcAUOfQF6sM7zuPIMFk95MrMU",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-28T12:52:57.449765"
+      "timestamp": "2026-05-28T12:52:57.449765",
+      "cTag": "\"c:{07B2BA67-38FF-45A5-8A46-A106CFCB53DC},2\"",
+      "last_modified": "2026-05-28T12:52:54Z",
+      "last_checked": "2026-06-17T11:26:00.048559"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2249,7 +2476,10 @@
       "sharepoint_file_id": "01P6MVUDKMY26ROVBE2JCYRIFSQVOA2OHX",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQBMxr0XVCTSRYigsoVcDTj3Abdi-chEjL2aPXfWdAmFpJA",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T05:15:09.727008"
+      "timestamp": "2026-05-29T05:15:09.727008",
+      "cTag": "\"c:{17BDC64C-2454-45D2-88A0-B2855C0D38F7},1\"",
+      "last_modified": "2026-05-29T05:15:06Z",
+      "last_checked": "2026-06-17T11:26:01.282925"
     },
     {
       "audit_id": "TEST-Shlok",
@@ -2260,7 +2490,10 @@
       "sharepoint_file_id": "01P6MVUDN2OHX5FGFUYRCYORQWVC5CINFC",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQC6ce_SmLTERYdGFqi6JDSiAX7X1qMzpzqYXRUwiOq5HIU",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T05:18:02.890763"
+      "timestamp": "2026-05-29T05:18:02.890763",
+      "cTag": "\"c:{D2EF71BA-B498-45C4-8746-16A8BA2434A2},1\"",
+      "last_modified": "2026-05-29T05:18:00Z",
+      "last_checked": "2026-06-17T11:26:02.630814"
     },
     {
       "audit_id": "test-pawan",
@@ -2271,7 +2504,10 @@
       "sharepoint_file_id": "01P6MVUDMK6HCKGMB3WRDKYUPAXZVFUNKR",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCK8cSjMDu0RqxR4L5qWjVRASsLTC0KSI8WQgNfF5ryDOY",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-05-29T05:28:26.729595"
+      "timestamp": "2026-05-29T05:28:26.729595",
+      "cTag": "\"c:{A3C4F18A-3B30-46B4-AC51-E0BE6A5A3551},1\"",
+      "last_modified": "2026-05-29T05:28:24Z",
+      "last_checked": "2026-06-17T11:26:05.310928"
     },
     {
       "audit_id": "TEST-Shlok-2",
@@ -2282,7 +2518,10 @@
       "sharepoint_file_id": "01P6MVUDMQ6JJNV6LYYRFJS5JZEZE377ZJ",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCQ8lLa-XjESpl1OSZJv_8pAalGsT7RMyMhgIkWcqH4DsU",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T05:44:03.125785"
+      "timestamp": "2026-05-29T05:44:03.125785",
+      "cTag": "\"c:{DA52F290-78F9-4AC4-9975-392649BFFF29},1\"",
+      "last_modified": "2026-05-29T05:44:00Z",
+      "last_checked": "2026-06-17T11:26:06.736866"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2293,7 +2532,10 @@
       "sharepoint_file_id": "01P6MVUDOXDR7JLZNGZBFKUHZR3VZPR6HX",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDXHH6V5abISqofMd1y-Pj3ARWf0pJI3HCcmACpl0L80N4",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:14:12.610383"
+      "timestamp": "2026-05-29T07:14:12.610383",
+      "cTag": "\"c:{957E1CD7-A6E5-4AC8-AA1F-31DD72F8F8F7},1\"",
+      "last_modified": "2026-05-29T07:14:09Z",
+      "last_checked": "2026-06-17T11:26:07.892154"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2304,7 +2546,10 @@
       "sharepoint_file_id": "01P6MVUDLGKF3ODFVHT5FJLWAJDJZBOMCB",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQBmUXbhlqefSpXYCRpyFzBBASlTwkLaDbinIUmlF9c9F4Q",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:15:06.760872"
+      "timestamp": "2026-05-29T07:15:06.760872",
+      "cTag": "\"c:{E1765166-A796-4A9F-95D8-091A72173041},1\"",
+      "last_modified": "2026-05-29T07:15:04Z",
+      "last_checked": "2026-06-17T11:26:09.427538"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2315,7 +2560,10 @@
       "sharepoint_file_id": "01P6MVUDJB6UBO5PAYQBDJFFJY7O6H47XG",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAh9QLuvBiARpKVOPu8fn7mAVWvNXB61-LZt-sFjP_FQyI",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:15:16.636759"
+      "timestamp": "2026-05-29T07:15:16.636759",
+      "cTag": "\"c:{EE02F521-18BC-4680-9295-38FBBC7E7EE6},1\"",
+      "last_modified": "2026-05-29T07:15:13Z",
+      "last_checked": "2026-06-17T11:26:10.884990"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2326,7 +2574,10 @@
       "sharepoint_file_id": "01P6MVUDMFVJXK62KCLFFIAXPV2BLM5QZX",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCFqm6vaUJZSoBd9dBWzsM3AUXOHkAsrkf92KJJuBAQmW8",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:15:34.093796"
+      "timestamp": "2026-05-29T07:15:34.093796",
+      "cTag": "\"c:{AF6EAA85-4269-4A59-805D-F5D056CEC337},1\"",
+      "last_modified": "2026-05-29T07:15:30Z",
+      "last_checked": "2026-06-17T11:26:15.421392"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2337,7 +2588,10 @@
       "sharepoint_file_id": "01P6MVUDODNFIS66LPXNFI2JRRKX56AWOR",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDDaVEveW-7So0mMVX74FnRARzW3vLPzL6S65qe2vxn6C8",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:15:41.234766"
+      "timestamp": "2026-05-29T07:15:41.234766",
+      "cTag": "\"c:{2F5169C3-6F79-4ABB-8D26-3155FBE059D1},1\"",
+      "last_modified": "2026-05-29T07:15:36Z",
+      "last_checked": "2026-06-17T11:26:15.426487"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2348,7 +2602,10 @@
       "sharepoint_file_id": "01P6MVUDJ6DR4R7PPZBBFJ6PFL5YE427RD",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQA-HHkfvfkISp88q-4JzX4jAfNIP91LVaGWIBC3S4btwxo",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:15:47.977834"
+      "timestamp": "2026-05-29T07:15:47.977834",
+      "cTag": "\"c:{1F791C3E-F9BD-4A08-9F3C-ABEE09CD7E23},1\"",
+      "last_modified": "2026-05-29T07:15:44Z",
+      "last_checked": "2026-06-17T11:26:15.431622"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2359,7 +2616,10 @@
       "sharepoint_file_id": "01P6MVUDNJVI36XYBYMRDKBLOARWGRNW3H",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCpqjfr4DhkRqCtwI2NFttnAcPSB54co_SkKUtYG6Ujj6o",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:57:50.475766"
+      "timestamp": "2026-05-29T07:57:50.475766",
+      "cTag": "\"c:{EB37AAA9-38E0-4664-A0AD-C08D8D16DB67},1\"",
+      "last_modified": "2026-05-29T07:57:46Z",
+      "last_checked": "2026-06-17T11:26:19.981946"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2370,7 +2630,10 @@
       "sharepoint_file_id": "01P6MVUDISV3Y3NLTYRVA2OCRS2DBD7I7E",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQASrvG2rniNQacKMtDCP6PkAYtEop-lQUmTX4IGpkgKRko",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:57:58.044581"
+      "timestamp": "2026-05-29T07:57:58.044581",
+      "cTag": "\"c:{B6F1AE12-78AE-418D-A70A-32D0C23FA3E4},1\"",
+      "last_modified": "2026-05-29T07:57:53Z",
+      "last_checked": "2026-06-17T11:26:19.984015"
     },
     {
       "audit_id": "TEST-Ketki",
@@ -2381,7 +2644,10 @@
       "sharepoint_file_id": "01P6MVUDK6X5B3AKRLH5H3VQLG4JABTFJF",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQBev0OwKis_T7rBZuJAGZUlASglyzfk28LPlyR5a9rR0MI",
       "uploaded_by": "shlok@company.com",
-      "timestamp": "2026-05-29T07:58:04.116973"
+      "timestamp": "2026-05-29T07:58:04.116973",
+      "cTag": "\"c:{B043BF5E-2B2A-4F3F-BAC1-66E240199525},1\"",
+      "last_modified": "2026-05-29T07:58:01Z",
+      "last_checked": "2026-06-17T11:26:19.985646"
     },
     {
       "audit_id": "test-pawan",
@@ -2392,7 +2658,10 @@
       "sharepoint_file_id": "01P6MVUDMSTTOPR7ALPJFZYNVV6DBALRZP",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCSnNz4_At6S5w2tfDCBccvAVnGoD-6EwAEVdvT7g3Mm_g",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:43:53.523229"
+      "timestamp": "2026-06-03T04:43:53.523229",
+      "cTag": "\"c:{F8DC9C92-0BFC-4B7A-9C36-B5F0C205C72F},1\"",
+      "last_modified": "2026-06-03T04:43:46Z",
+      "last_checked": "2026-06-17T11:26:05.316734"
     },
     {
       "audit_id": "test-pawan",
@@ -2403,7 +2672,10 @@
       "sharepoint_file_id": "01P6MVUDPHRPAID32YPBBY2PLVZMFZF7ZK",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDni8CB71h4Q409dcsLkv8qAcQBtka_sjCWz3dMlVE-Dgw",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:44:15.572039"
+      "timestamp": "2026-06-03T04:44:15.572039",
+      "cTag": "\"c:{81C08BE7-58EF-4378-8D3D-75CB0B92FF2A},1\"",
+      "last_modified": "2026-06-03T04:44:10Z",
+      "last_checked": "2026-06-17T11:26:23.815430"
     },
     {
       "audit_id": "test-pawan",
@@ -2414,7 +2686,10 @@
       "sharepoint_file_id": "01P6MVUDNXI5I62J65LJGIJKNI536C7B7P",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQC3R1HtJ91aTISpqO78L4fvAcBwAoqjtCXTrAMiaGKiqII",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:44:20.982624"
+      "timestamp": "2026-06-03T04:44:20.982624",
+      "cTag": "\"c:{ED5147B7-DD27-4C5A-84A9-A8EEFC2F87EF},1\"",
+      "last_modified": "2026-06-03T04:44:15Z",
+      "last_checked": "2026-06-17T11:26:23.818435"
     },
     {
       "audit_id": "test-pawan",
@@ -2425,7 +2700,10 @@
       "sharepoint_file_id": "01P6MVUDOAZZL73RJY7NGZ3PBN5TMKOIXV",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDAzlf9xTj7TZ28LezYpyL1AX64Rf1WfclFBLsbOBiDTn8",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:44:27.559840"
+      "timestamp": "2026-06-03T04:44:27.559840",
+      "cTag": "\"c:{FD57CEC0-38C5-4DFB-9DBC-2DECD8A722F5},1\"",
+      "last_modified": "2026-06-03T04:44:21Z",
+      "last_checked": "2026-06-17T11:26:23.821717"
     },
     {
       "audit_id": "test-pawan",
@@ -2436,7 +2714,10 @@
       "sharepoint_file_id": "01P6MVUDLROAUH4UXPRVG3TAUG6M7KH35D",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQBxcCh-Uu-NTbmChvM-o--jAWFLxKFf588_HUI_LzhG6Ac",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:48:58.762014"
+      "timestamp": "2026-06-03T04:48:58.762014",
+      "cTag": "\"c:{7E287071-EF52-4D8D-B982-86F33EA3EFA3},1\"",
+      "last_modified": "2026-06-03T04:48:56Z",
+      "last_checked": "2026-06-17T11:26:25.081169"
     },
     {
       "audit_id": "Test-1",
@@ -2447,7 +2728,10 @@
       "sharepoint_file_id": "01P6MVUDOUIBBNKK5XDFGIVD6PM3PWJVXK",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQDUQELVK7cZTIqPz2bfZNbqASRAQXfZE6lRv1hHR7kxzyg",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:56:44.274690"
+      "timestamp": "2026-06-03T04:56:44.274690",
+      "cTag": "\"c:{D54240D4-B72B-4C19-8A8F-CF66DF64D6EA},1\"",
+      "last_modified": "2026-06-03T04:56:41Z",
+      "last_checked": "2026-06-17T11:26:28.009830"
     },
     {
       "audit_id": "Test-1",
@@ -2458,7 +2742,10 @@
       "sharepoint_file_id": "01P6MVUDPWFJ6O7DVX6NAINDVDLUATEEH2",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQD2KnzvjrfzQIaOo10BMhD6AaO3qX7PBEizmz61KNM1uOA",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:56:49.711621"
+      "timestamp": "2026-06-03T04:56:49.711621",
+      "cTag": "\"c:{EF7C2AF6-B78E-40F3-868E-A35D013210FA},1\"",
+      "last_modified": "2026-06-03T04:56:46Z",
+      "last_checked": "2026-06-17T11:26:28.014785"
     },
     {
       "audit_id": "Test-1",
@@ -2469,7 +2756,10 @@
       "sharepoint_file_id": "01P6MVUDPUZUT4GHNWIRHZQWWOHGAD5A7O",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQD0zSfDHbZET5hazjmAPoPuAUQCuSnt0RgCGx7tD-9iDtc",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:57:02.829734"
+      "timestamp": "2026-06-03T04:57:02.829734",
+      "cTag": "\"c:{C327CDF4-B61D-4F44-985A-CE39803E83EE},1\"",
+      "last_modified": "2026-06-03T04:57:00Z",
+      "last_checked": "2026-06-17T11:26:32.197442"
     },
     {
       "audit_id": "Test-1",
@@ -2480,7 +2770,10 @@
       "sharepoint_file_id": "01P6MVUDPYGQ5JCN5OGBCJ2JCYEY4HDPCU",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQD4NDqRN64wRJ0kWCY4cbxUAXqLU7At_NioWJqnSReOu4A",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:57:07.612983"
+      "timestamp": "2026-06-03T04:57:07.612983",
+      "cTag": "\"c:{913A34F8-AE37-4430-9D24-58263871BC54},1\"",
+      "last_modified": "2026-06-03T04:57:04Z",
+      "last_checked": "2026-06-17T11:26:32.202619"
     },
     {
       "audit_id": "Test-1",
@@ -2491,7 +2784,10 @@
       "sharepoint_file_id": "01P6MVUDIMMZFK7GIC7JF3H2TOECHGTVFC",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAMZkqvmQL6S7PqbiCOadSiARzmY9wmnc9tlADfVBitanE",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T04:57:12.575678"
+      "timestamp": "2026-06-03T04:57:12.575678",
+      "cTag": "\"c:{AF4A660C-0299-4BFA-B3EA-6E208E69D4A2},1\"",
+      "last_modified": "2026-06-03T04:57:09Z",
+      "last_checked": "2026-06-17T11:26:32.208203"
     },
     {
       "audit_id": "Test-New",
@@ -2502,7 +2798,515 @@
       "sharepoint_file_id": "01P6MVUDP6LLDCB4ERVJGI2ST5O4WENNGS",
       "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQD-WsYg8JGqTI1KfXcsRrTSAfz9n4ABoo80B70MMVDt8M4",
       "uploaded_by": "pawan@company.com",
-      "timestamp": "2026-06-03T05:05:32.179350"
+      "timestamp": "2026-06-03T05:05:32.179350",
+      "cTag": "\"c:{20C65AFE-91F0-4CAA-8D4A-7D772C46B4D2},1\"",
+      "last_modified": "2026-06-03T05:05:29Z",
+      "last_checked": "2026-06-17T11:26:33.541930"
+    },
+    {
+      "audit_id": "Test-New",
+      "rcm_id": "RCM-RBI-ITGC-Controls",
+      "row_number": 6,
+      "control_id": "RCM-RBI-ITGC-Controls",
+      "evidence_file_name": "front voterid.pdf",
+      "sharepoint_file_id": "01P6MVUDNS4T6RPBM4MRC2WI4Y5TQRIOFX",
+      "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQCy5P0XhZxkRasjmOzhFDi3AYgc5-m9Y_UTT8I28G9cPCE",
+      "uploaded_by": "pawan@company.com",
+      "cTag": null,
+      "last_modified": null,
+      "timestamp": "2026-06-21T19:14:16.588780"
+    },
+    {
+      "audit_id": "Test-New",
+      "rcm_id": "RCM-Change-Management-Q2",
+      "row_number": 6,
+      "control_id": "RCM-Change-Management-Q2",
+      "evidence_file_name": "Induction PPT (1).pdf",
+      "sharepoint_file_id": "01P6MVUDLXJVWJAHA5OJGKITZLSG42Q2QM",
+      "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQB3TWyQHB1yTKRPK5G5qGoMAfNGnPaC7CHxEHAdI98juN0",
+      "uploaded_by": "pawan@company.com",
+      "cTag": null,
+      "last_modified": null,
+      "timestamp": "2026-06-22T06:24:12.311431"
+    },
+    {
+      "audit_id": "Test-New",
+      "rcm_id": "RCM-Change-Management-Q2",
+      "row_number": 7,
+      "control_id": "RCM-Change-Management-Q2",
+      "evidence_file_name": "Evidence_File_Manager_Wireframes (2) (1).pdf",
+      "sharepoint_file_id": "01P6MVUDLUZRI57RDW45B3HB6LQPWZWQ6J",
+      "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQB0zFHfxHbnQ7OHy4Ptm0PJAS41qnQpEfUGFPkMAqOAHQA",
+      "uploaded_by": "pawan@company.com",
+      "cTag": null,
+      "last_modified": null,
+      "timestamp": "2026-06-22T06:25:26.928365"
+    },
+    {
+      "audit_id": "Test-New",
+      "rcm_id": "RCM-Change-Management-Q2",
+      "row_number": 7,
+      "control_id": "RCM-Change-Management-Q2",
+      "evidence_file_name": "FOC UNIT 3 & 4.pdf",
+      "sharepoint_file_id": "01P6MVUDJ5PUPHBNLDCNAYBEMXNSNI3ZGF",
+      "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQA9fR5wtWMTQYCRl2yajeTFAU-iKyrII2UHqHESq_bFZh0",
+      "uploaded_by": "pawan@company.com",
+      "cTag": null,
+      "last_modified": null,
+      "timestamp": "2026-06-22T06:25:47.747562"
+    },
+    {
+      "audit_id": "Test-New",
+      "rcm_id": "RCM-Change-Management-Q2",
+      "row_number": 7,
+      "control_id": "RCM-Change-Management-Q2",
+      "evidence_file_name": "front voterid.pdf",
+      "sharepoint_file_id": "01P6MVUDP4AWHDR4RAPRGLWM5SFXVB62WV",
+      "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQD8BY448iB8TLszsi3qH2rVAa4LjuY_mTu5dz0HRpq6vN4",
+      "uploaded_by": "pawan@company.com",
+      "cTag": null,
+      "last_modified": null,
+      "timestamp": "2026-06-22T06:26:11.165099"
+    },
+    {
+      "audit_id": "Test-Audit-22nd-June",
+      "rcm_id": "RCM-Access-Controls-Q2",
+      "row_number": 6,
+      "control_id": "RCM-Access-Controls-Q2",
+      "evidence_file_name": "Evidence_File_Manager_Wireframes (2) (1).pdf",
+      "sharepoint_file_id": "01P6MVUDJOPBVAACDVEBH3WVDR7F7VACER",
+      "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQAueGoACHUgT7tUcfl_UAiRAX7A2GmlCYSPt-bzb4WZvEs",
+      "uploaded_by": "nayan@company.com",
+      "cTag": null,
+      "last_modified": null,
+      "timestamp": "2026-06-22T06:30:07.183064"
+    },
+    {
+      "audit_id": "Test-Audit-22nd-June",
+      "rcm_id": "RCM-Access-Controls-Q2",
+      "row_number": 7,
+      "control_id": "RCM-Access-Controls-Q2",
+      "evidence_file_name": "Evidence_File_Manager_Wireframes (2) (1).pdf",
+      "sharepoint_file_id": "01P6MVUDNYAYPOWIDLTVFIWPQJU7DT6JBB",
+      "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQC4Bh7rIGudSos-CafHPyQhAe0vpfZ6M8v7g6K9EwBiMEk",
+      "uploaded_by": "nayan@company.com",
+      "cTag": null,
+      "last_modified": null,
+      "timestamp": "2026-06-22T09:00:07.199126"
+    },
+    {
+      "audit_id": "Test-Audit-22nd-June",
+      "rcm_id": "RCM-Access-Controls-Q2",
+      "row_number": 8,
+      "control_id": "RCM-Access-Controls-Q2",
+      "evidence_file_name": "Evidence_File_Manager_Wireframes (2) (1).pdf",
+      "sharepoint_file_id": "01P6MVUDLKH27DT4T3QNHJDFDZOOESQWVJ",
+      "shareable_link": "https://dataeaze97.sharepoint.com/:b:/s/test/IQBqPr458nuDTpGUeXOJKFqpAbSQoDEwyeAtNd2QpBcwHSA",
+      "uploaded_by": "nayan@company.com",
+      "cTag": null,
+      "last_modified": null,
+      "timestamp": "2026-06-22T10:20:54.590233"
     }
-  ]
+  ],
+  "rcm_validation_results": {
+    "test-pawan/rcm-kyc-verification-process": {
+      "audit_id": "test-pawan",
+      "rcm_id": "RCM-KYC-Verification-Process",
+      "validated_at": "2026-06-03T10:04:12.303209",
+      "summary": {
+        "total_evaluated": 0,
+        "valid": 0,
+        "partially_valid": 0,
+        "not_valid": 0,
+        "skipped": 8,
+        "error": 2
+      },
+      "results": [
+        {
+          "row_number": 6,
+          "suggestive_test": "Audit workpaper documentation of testing performed",
+          "evidence_files": [
+            "Evidence_File_Manager_Wireframes (2) (1).pdf",
+            "Evidence_File_Manager_Wireframes (2) (1).pdf"
+          ],
+          "status": "error",
+          "label": "Error",
+          "score": null,
+          "remarks": "Error code: 429 - {'error': {'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.', 'type': 'insufficient_quota', 'param': None, 'code': 'insufficient_quota'}}",
+          "detail": null
+        },
+        {
+          "row_number": 7,
+          "suggestive_test": "We obtained and reviewed the organization's expense report submission policy to verify that it mandates the inclusion of receipts, invoices, and travel itineraries.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [
+            "Research Paper - submission draft.pdf",
+            "Evidence_File_Manager_Wireframes (2).pdf",
+            "Evidence_File_Manager_Wireframes (2) (1).pdf"
+          ],
+          "status": "error",
+          "label": "Error",
+          "score": null,
+          "remarks": "Error code: 429 - {'error': {'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.', 'type': 'insufficient_quota', 'param': None, 'code': 'insufficient_quota'}}",
+          "detail": null
+        },
+        {
+          "row_number": 8,
+          "suggestive_test": "We reviewed the HR portal's submission interface for 40 sampled items for the period DDMMYYY to DDMMYYY to verify that it enforces or prompts employees to attach required documentation during submission.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 9,
+          "suggestive_test": "We examined communication records, such as emails and training materials, to confirm that employees are provided with clear instructions and deadlines for submitting expense reports.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 10,
+          "suggestive_test": "We reviewed the reimbursement policy to confirm that it clearly defines eligible expenses and specifies that they must be directly related to client visits.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 11,
+          "suggestive_test": "We obtained and reviewed approved expense reports for 40 sampled items for the period DDMMYYY to DDMMYYY to verify that all reimbursed expenses fall within the defined categories of transportation, accommodations, and meals.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 12,
+          "suggestive_test": "We examined the review process documentation and approval workflows to confirm that designated reviewers assess whether expenses are reasonable, necessary, and compliant with the policy.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 13,
+          "suggestive_test": "We reviewed the roles and responsibilities of designated reviewers or departments for 40 sampled items for the period DDMMYYY to DDMMYYY to verify alignment with the review and approval process for expense reports.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 14,
+          "suggestive_test": "We obtained and analyzed a sample of rejected or flagged expense reports for the same 40 sampled items for the period DDMMYYY to DDMMYYY to evaluate the effectiveness of the review process in identifying non-compliance, errors, or potential fraud.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 15,
+          "suggestive_test": "We checked for evidence of periodic audits or secondary reviews of approved expense reports for the same 40 sampled items for the period DDMMYYY to DDMMYYY to ensure the integrity of the review and approval process.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        }
+      ]
+    },
+    "test-new/rcm-rbi-itgc-controls": {
+      "audit_id": "Test-New",
+      "rcm_id": "RCM-RBI-ITGC-Controls",
+      "validated_at": "2026-06-21T19:14:32.148251",
+      "summary": {
+        "total_evaluated": 0,
+        "valid": 0,
+        "partially_valid": 0,
+        "not_valid": 0,
+        "skipped": 9,
+        "error": 1
+      },
+      "results": [
+        {
+          "row_number": 6,
+          "suggestive_test": "Audit workpaper documentation of testing performed",
+          "evidence_files": [
+            "front voterid.pdf"
+          ],
+          "status": "error",
+          "label": "Error",
+          "score": null,
+          "remarks": "Could not read evidence: front voterid.pdf: No extractable text from .pdf",
+          "detail": null
+        },
+        {
+          "row_number": 7,
+          "suggestive_test": "We obtained and reviewed the organization's expense report submission policy to verify that it mandates the inclusion of receipts, invoices, and travel itineraries.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 8,
+          "suggestive_test": "We reviewed the HR portal's submission interface for 40 sampled items for the period DDMMYYY to DDMMYYY to verify that it enforces or prompts employees to attach required documentation during submission.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 9,
+          "suggestive_test": "We examined communication records, such as emails and training materials, to confirm that employees are provided with clear instructions and deadlines for submitting expense reports.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 10,
+          "suggestive_test": "We reviewed the reimbursement policy to confirm that it clearly defines eligible expenses and specifies that they must be directly related to client visits.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 11,
+          "suggestive_test": "We obtained and reviewed approved expense reports for 40 sampled items for the period DDMMYYY to DDMMYYY to verify that all reimbursed expenses fall within the defined categories of transportation, accommodations, and meals.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 12,
+          "suggestive_test": "We examined the review process documentation and approval workflows to confirm that designated reviewers assess whether expenses are reasonable, necessary, and compliant with the policy.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 13,
+          "suggestive_test": "We reviewed the roles and responsibilities of designated reviewers or departments for 40 sampled items for the period DDMMYYY to DDMMYYY to verify alignment with the review and approval process for expense reports.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 14,
+          "suggestive_test": "We obtained and analyzed a sample of rejected or flagged expense reports for the same 40 sampled items for the period DDMMYYY to DDMMYYY to evaluate the effectiveness of the review process in identifying non-compliance, errors, or potential fraud.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        },
+        {
+          "row_number": 15,
+          "suggestive_test": "We checked for evidence of periodic audits or secondary reviews of approved expense reports for the same 40 sampled items for the period DDMMYYY to DDMMYYY to ensure the integrity of the review and approval process.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [],
+          "status": "skipped",
+          "label": "Skipped",
+          "score": null,
+          "remarks": "No evidence uploaded",
+          "detail": null
+        }
+      ]
+    },
+    "test-new/rcm-change-management-q2": {
+      "audit_id": "Test-New",
+      "rcm_id": "RCM-Change-Management-Q2",
+      "validated_at": "2026-06-22T06:26:32.439382",
+      "summary": {
+        "total_evaluated": 2,
+        "valid": 0,
+        "partially_valid": 0,
+        "not_valid": 2,
+        "skipped": 0,
+        "error": 1
+      },
+      "results": [
+        {
+          "row_number": 6,
+          "suggestive_test": "Audit workpaper documentation of testing performed",
+          "evidence_files": [
+            "Induction PPT (1).pdf"
+          ],
+          "revalidated": false,
+          "status": "mismatched",
+          "label": "Not Valid",
+          "score": 0.05,
+          "remarks": "The provided evidence is an induction/HR orientation presentation and does not contain audit workpapers or documentation of testing performed. It also does not demonstrate that baseline test procedures are written. Therefore, it does not support the stated suggestive test. The content is unrelated to audit testing or workpaper documentation.",
+          "detail": {
+            "key_findings": [
+              "Evidence is an induction PPT focused on company overview, HR policies, and Keka portal usage.",
+              "No audit workpapers, test procedures, or testing results are present.",
+              "No indication of baseline test procedures being written or followed."
+            ],
+            "matched_elements": "None. The evidence does not include any audit workpaper or testing documentation.",
+            "missing_elements": "Audit workpaper documentation showing testing performed, including written baseline test procedures, test steps, scope, sampling, results, conclusions, and reviewer/approver sign-offs with dates.",
+            "extra_elements": "Company induction materials such as vision/mission, work culture, HR policy links, holiday list, Keka portal guidance, attendance/leave instructions, PF and insurance details, and timesheet guidance."
+          }
+        },
+        {
+          "row_number": 7,
+          "suggestive_test": "We obtained and reviewed the organization's expense report submission policy to verify that it mandates the inclusion of receipts, invoices, and travel itineraries.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [
+            "Evidence_File_Manager_Wireframes (2) (1).pdf",
+            "FOC UNIT 3 & 4.pdf",
+            "front voterid.pdf"
+          ],
+          "revalidated": false,
+          "status": "mismatched",
+          "label": "Not Valid",
+          "score": 0.0,
+          "remarks": "The provided evidence consists of a wireframe for an evidence file manager and an unrelated academic document on photodetectors. Neither document contains the organization's expense report submission policy or any mention of receipts, invoices, or travel itineraries. Therefore, the evidence does not support the stated test.",
+          "detail": {
+            "key_findings": [
+              "No expense report submission policy is included in the evidence.",
+              "No references to receipts, invoices, or travel itineraries are present.",
+              "Evidence includes UI wireframes for an evidence manager tool, unrelated to the control.",
+              "A technical document on fiber optic photodetectors is included, which is irrelevant to the test."
+            ],
+            "matched_elements": "None; the evidence does not include or reference an expense report policy or requirements for receipts, invoices, or itineraries.",
+            "missing_elements": "The organization's expense report submission policy; explicit policy language mandating inclusion of receipts, invoices, and travel itineraries; context linking the document to the organization and effective date/ownership.",
+            "extra_elements": "UI wireframes for an Evidence File Manager application; academic notes on fiber optic communication and photodetectors."
+          }
+        },
+        {
+          "row_number": 8,
+          "suggestive_test": "We reviewed the HR portal's submission interface for 40 sampled items for the period DDMMYYY to DDMMYYY to verify that it enforces or prompts employees to attach required documentation during submission.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [
+            "Evidence_File_Manager_Wireframes (2) (1).pdf"
+          ],
+          "revalidated": false,
+          "status": "error",
+          "label": "Error",
+          "score": null,
+          "remarks": "Error code: 400 - {'status': 'Auth token must be passed as a header called Authorization'}",
+          "detail": null
+        }
+      ]
+    },
+    "test-audit-22nd-june/rcm-access-controls-q2": {
+      "audit_id": "Test-Audit-22nd-June",
+      "rcm_id": "RCM-Access-Controls-Q2",
+      "validated_at": "2026-06-22T10:21:13.942014",
+      "summary": {
+        "total_evaluated": 3,
+        "valid": 0,
+        "partially_valid": 0,
+        "not_valid": 3,
+        "skipped": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "row_number": 6,
+          "suggestive_test": "Audit workpaper documentation of testing performed",
+          "evidence_files": [
+            "Evidence_File_Manager_Wireframes (2) (1).pdf"
+          ],
+          "revalidated": false,
+          "status": "mismatched",
+          "label": "Not Valid",
+          "score": 0.2,
+          "remarks": "The evidence is a set of UI wireframes for an Evidence File Manager, not actual audit workpapers or documentation of testing performed. While file names suggest evidence could exist, no test procedures, results, or sign-offs are shown, and the mockups do not substantiate that baseline test procedures are written or that testing workpapers were reviewed.",
+          "detail": {
+            "key_findings": [
+              "Document is clearly labeled as wireframes/mockups, not real workpapers.",
+              "Only file lists and metadata are shown; no content of testing procedures or results.",
+              "No evidence of auditor workpaper documentation such as test steps, conclusions, or approvals.",
+              "Content focuses on managing/uploading evidence rather than demonstrating completed testing documentation."
+            ],
+            "matched_elements": "Conceptual alignment that an audit evidence repository exists, with control folders and files bearing workpaper-like names (e.g., access-review-report-Q2.pdf) and an evidence URL for RCM.",
+            "missing_elements": "Actual audit workpaper documentation of testing performed (detailed test procedures, sampling, results, conclusions, reviewer sign-offs/dates) and any baseline written test procedures; verifiable content beyond filenames/metadata.",
+            "extra_elements": "UI wireframes, admin cross-officer views, storage statistics, upload progress dialog, and create-new-audit-folder functionality not referenced in the test."
+          }
+        },
+        {
+          "row_number": 7,
+          "suggestive_test": "We obtained and reviewed the organization's expense report submission policy to verify that it mandates the inclusion of receipts, invoices, and travel itineraries.\nAuditor Conclusion: No exceptions were noted.",
+          "evidence_files": [
+            "Evidence_File_Manager_Wireframes (2) (1).pdf"
+          ],
+          "revalidated": false,
+          "status": "mismatched",
+          "label": "Not Valid",
+          "score": 0.05,
+          "remarks": "The provided evidence is a wireframe/mockup of an Evidence File Manager application and does not contain the organization's expense report submission policy. There is no mention of requirements for receipts, invoices, or travel itineraries, nor any policy language to validate. Therefore, the evidence does not demonstrate the stated test.",
+          "detail": {
+            "key_findings": [
+              "Document is a UI wireframe for an evidence management tool, not a policy document.",
+              "No references to expense report submission requirements.",
+              "No mention of receipts, invoices, or travel itineraries.",
+              "No policy text, approvals, or effective dates presented."
+            ],
+            "matched_elements": "No direct alignment; the evidence does not include any expense policy content or requirements.",
+            "missing_elements": "The organization's expense report submission policy; explicit clauses mandating inclusion of receipts, invoices, and travel itineraries; policy metadata (version, approval, effective date); evidence of auditor review of that policy.",
+            "extra_elements": "Screens/wireframes showing audit folders, control lists (e.g., CTRL-101-Access-Review), file uploads, admin views, officer listings, storage metrics, and evidence URLs unrelated to expense policy requirements."
+          }
+        },
+        {
+          "row_number": 8,
+          "suggestive_test": "We reviewed the HR portal's submission interface for 40 sampled items for the period DDMMYYY to DDMMYYY to verify that it enforces or prompts employees to attach required documentation during submission.\nAuditor Conclusion: No exceptions were noted for the sampled cases.",
+          "evidence_files": [
+            "Evidence_File_Manager_Wireframes (2) (1).pdf"
+          ],
+          "revalidated": false,
+          "status": "mismatched",
+          "label": "Not Valid",
+          "score": 0.06,
+          "remarks": "The provided document is a set of wireframes for an Evidence File Manager used for audits, not the HR portal submission interface. It contains no indication of prompts/enforcement for attaching required documentation in HR submissions, no sample of 40 items, and no date-period context or review results. Therefore, it does not demonstrate the stated test.",
+          "detail": {
+            "key_findings": [
+              "Evidence shows wireframes of an audit Evidence File Manager, not an HR portal.",
+              "No screens or logs showing HR submission workflow or prompts to attach required documents.",
+              "No evidence of a sample of 40 items or a specified date range review.",
+              "Content appears to be generic product mockups, not control operation evidence."
+            ],
+            "matched_elements": "None relevant; the evidence does not pertain to the HR portal or the described sampling test.",
+            "missing_elements": "Screenshots or recordings of the HR portal submission interface; evidence showing prompts/enforcement to attach required documentation; documentation of 40 sampled items and the date range; results or logs demonstrating no exceptions for the sampled cases.",
+            "extra_elements": "Audit evidence management features (audit folders, control folders, file upload dialog, evidence URL copying), admin cross-officer views, storage statistics, and a create audit folder dialog unrelated to the HR portal control."
+          }
+        }
+      ]
+    }
+  },
+  "revalidation_queue": []
 }
